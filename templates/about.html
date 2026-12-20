@@ -1,28 +1,38 @@
-<!DOCTYPE html>
-
-<html>
-
-<head>
-<title>About</title>
-</head>
-
-
-<body>
-
-<h1>
-About Me
-</h1>
-
-
-<p>
-Computer Engineering Student
-</p>
-
-
-<a href="/">
-Home
-</a>
-
+{{template "head" .Common}}
+<body class="page-about">
+{{template "skip" .}}
+{{template "header" .Common}}
+<main id="main" tabindex="-1">
+  <div class="container">
+    <div class="about-wrap">
+      <header class="page-header">
+        <p class="eyebrow">About</p>
+        <h1 class="page-title">{{.Title}}</h1>
+      </header>
+      <article class="prose">
+        {{.Body}}
+      </article>
+      {{- if or .UpdatedISO .Social .RepoURL}}
+      <div class="about-aside">
+        {{- if .UpdatedISO}}
+        <p class="about-updated">Last updated <time datetime="{{.UpdatedISO}}">{{.UpdatedDisplay}}</time></p>
+        {{- end}}
+        {{- if or .Social .RepoURL}}
+        <h2 class="about-aside-title">Elsewhere</h2>
+        <ul class="tag-list">
+          {{- range .Social}}
+          <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
+          {{- end}}
+          {{- if .RepoURL}}
+          <li><a href="{{.RepoURL}}" rel="noopener noreferrer">Site source</a></li>
+          {{- end}}
+        </ul>
+        {{- end}}
+      </div>
+      {{- end}}
+    </div>
+  </div>
+</main>
+{{template "footer" .Common}}
 </body>
-
 </html>

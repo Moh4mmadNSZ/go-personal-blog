@@ -1,0 +1,20 @@
+{{template "head" .Common}}
+<body class="page-notfound">
+{{template "skip" .}}
+{{template "header" .Common}}
+<main id="main" tabindex="-1">
+  <div class="container">
+    <div class="notfound">
+      <p class="notfound-code" aria-hidden="true">404</p>
+      <h1 class="page-title">Page not found</h1>
+      <p>The page you were looking for does not exist. It may have moved, or the link that brought you here may be out of date.</p>
+      <div class="notfound-actions">
+        <a class="btn btn-primary" href="{{.HomeURL}}">Back to home</a>
+        <a class="btn btn-secondary" href="{{.BlogURL}}">Browse the blog</a>
+      </div>
+    </div>
+  </div>
+</main>
+{{template "footer" .Common}}
+</body>
+</html>

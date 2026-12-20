@@ -1,0 +1,98 @@
+{{template "head" .Common}}
+<body class="page-home">
+{{template "skip" .}}
+{{template "header" .Common}}
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <p class="eyebrow">{{.Site.Role}}</p>
+      <h1 class="hero-title" id="hero-title"><span class="brand-prompt" aria-hidden="true">~/</span>{{.Site.Author}}</h1>
+      <p class="hero-role">{{.Site.Tagline}}</p>
+      <p class="hero-lead">{{.Site.Intro}}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{.BlogURL}}">Read the blog</a>
+        <a class="btn btn-secondary" href="{{.ProjectsURL}}">See projects</a>
+      </div>
+      {{- if or .Site.Social .Site.RepoURL}}
+      <ul class="hero-links" aria-label="Profiles">
+        {{- range $i, $s := .Site.Social}}
+        {{- if $i}}<li class="sep" aria-hidden="true">/</li>{{end}}
+        <li><a href="{{$s.URL}}" rel="me noopener noreferrer">{{$s.Name}}</a></li>
+        {{- end}}
+        {{- if .Site.RepoURL}}
+        {{- if .Site.Social}}<li class="sep" aria-hidden="true">/</li>{{end}}
+        <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Site source</a></li>
+        {{- end}}
+      </ul>
+      {{- end}}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="recent-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title" id="recent-title"><span class="section-index" aria-hidden="true">01</span> Recent writing</h2>
+        <a class="section-link" href="{{.BlogURL}}">All articles <span aria-hidden="true">→</span></a>
+      </div>
+      {{- if .RecentPosts}}
+      <ol class="post-list">
+        {{- range .RecentPosts}}
+        <li class="post-row">
+          <time class="post-row-date" datetime="{{.DateISO}}">{{.DateDisplay}}</time>
+          <div class="post-row-body">
+            <h3 class="post-row-title"><a href="{{.URL}}">{{.Title}}</a></h3>
+            <p class="post-row-desc">{{.Description}}</p>
+            <p class="post-row-meta">
+              <span>{{.ReadingMinutes}} min read</span>
+              {{- if .Tags}}
+              <span class="tag-list" aria-label="Tags">
+                {{- range .Tags}}<span class="tag">{{.}}</span>{{end}}
+              </span>
+              {{- end}}
+            </p>
+          </div>
+        </li>
+        {{- end}}
+      </ol>
+      {{- else}}
+      <div class="empty-state">
+        <p>No published articles yet.</p>
+        <p>New writing will appear here as soon as the first post is published.</p>
+      </div>
+      {{- end}}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="projects-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title" id="projects-title"><span class="section-index" aria-hidden="true">02</span> Selected projects</h2>
+        <a class="section-link" href="{{.ProjectsURL}}">All projects <span aria-hidden="true">→</span></a>
+      </div>
+      {{- if .Projects}}
+      <ol class="project-preview-list">
+        {{- range .Projects}}
+        <li class="project-preview">
+          <span class="project-preview-index" aria-hidden="true">{{.Number}}</span>
+          <div>
+            <h3 class="project-preview-title">
+              <a href="{{.URL}}">{{.Title}}</a>
+              {{- if .Sample}} <span class="badge badge-sample">Sample</span>{{end}}
+            </h3>
+            <p class="project-preview-desc">{{.Description}}</p>
+          </div>
+          <span class="project-preview-stack">{{.StackText}}</span>
+        </li>
+        {{- end}}
+      </ol>
+      {{- else}}
+      <div class="empty-state">
+        <p>No projects have been added yet.</p>
+      </div>
+      {{- end}}
+    </div>
+  </section>
+</main>
+{{template "footer" .Common}}
+</body>
+</html>

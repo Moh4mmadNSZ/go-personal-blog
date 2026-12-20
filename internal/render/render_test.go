@@ -67,7 +67,7 @@ Autolink https://example.com/path and email user@example.com.
 		`<ul>`,
 		`<ol>`,
 		`type="checkbox"`,
-		`<div class="table-wrap">`,
+		`<div class="table-wrap" tabindex="0">`,
 		`<table>`,
 		`<th>Column A</th>`,
 		`<h3 id="second-heading">`,
@@ -95,8 +95,8 @@ Autolink https://example.com/path and email user@example.com.
 	if !strings.Contains(html, "<table>\n<thead>") {
 		t.Errorf("table content missing:\n%s", html)
 	}
-	if strings.Count(html, "<div class=\"table-wrap\">") != 1 {
-		t.Errorf("expected one table wrapper, got %d", strings.Count(html, "<div class=\"table-wrap\">"))
+	if strings.Count(html, "<div class=\"table-wrap\" tabindex=\"0\">") != 1 {
+		t.Errorf("expected one table wrapper, got %d", strings.Count(html, "<div class=\"table-wrap\" tabindex=\"0\">"))
 	}
 	if got := strings.Count(html, "<h1 "); got != 1 {
 		t.Errorf("h1 count = %d", got)
@@ -388,5 +388,47 @@ func TestInlineAndEmptyDocument(t *testing.T) {
 	}
 	if !strings.Contains(frag, "hello <strong>world</strong>") {
 		t.Errorf("Inline = %q", frag)
+	}
+}
+
+func TestHeadingPrefixKeepsIDsUniqueAcrossBodies(t *testing.T) {
+	src := "## Scope\n\nBody one.\n\n### Scope\n\nBody two.\n\n[return to top](#scope)\n"
+	a, err := Render(src, Options{HeadingPrefix: "project-alpha-"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := Render(src, Options{HeadingPrefix: "project-beta-"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(a.TOC) != 2 || len(b.TOC) != 2 {
+		t.Fatalf("unexpected TOC sizes: %#v / %#v", a.TOC, b.TOC)
+	}
+	if a.TOC[0].ID != "project-alpha-scope" || a.TOC[1].ID != "project-alpha-scope-1" {
+		t.Errorf("alpha TOC IDs = %#v", a.TOC)
+	}
+	if b.TOC[0].ID != "project-beta-scope" || b.TOC[1].ID != "project-beta-scope-1" {
+		t.Errorf("beta TOC IDs = %#v", b.TOC)
+	}
+	for _, want := range []string{
+		`<h2 id="project-alpha-scope">Scope<a class="heading-anchor" href="#project-alpha-scope"`,
+		`<h3 id="project-alpha-scope-1">Scope<a class="heading-anchor" href="#project-alpha-scope-1"`,
+	} {
+		if !strings.Contains(a.HTML, want) {
+			t.Errorf("prefixed heading output missing %q:\n%s", want, a.HTML)
+		}
+	}
+	// Manual in-body anchor fragments are left untouched: prefixing is scoped
+	// to generated headings so authors can link to explicit targets.
+	if !strings.Contains(a.HTML, `<a href="#scope">return to top</a>`) {
+		t.Errorf("explicit in-body fragment should not be rewritten:\n%s", a.HTML)
+	}
+	// Invalid prefixes are ignored rather than emitted into IDs.
+	c, err := Render(src, Options{HeadingPrefix: "Bad Prefix\"><x"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.TOC[0].ID != "scope" {
+		t.Errorf("invalid prefix should be ignored, TOC = %#v", c.TOC)
 	}
 }

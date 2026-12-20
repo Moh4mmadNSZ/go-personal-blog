@@ -1,0 +1,90 @@
+{{define "head"}}
+<!doctype html>
+<html lang="{{.Site.Language}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <meta name="description" content="{{.Description}}">
+  {{- if .NoIndex}}
+  <meta name="robots" content="noindex">
+  {{- else}}
+  <link rel="canonical" href="{{.Canonical}}">
+  {{- end}}
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c0f">
+  <meta name="generator" content="go-personal-blog">
+  <meta property="og:site_name" content="{{.Site.Title}}">
+  <meta property="og:type" content="{{.OGType}}">
+  <meta property="og:title" content="{{.Title}}">
+  <meta property="og:description" content="{{.Description}}">
+  {{- if .Canonical}}
+  <meta property="og:url" content="{{.Canonical}}">
+  {{- end}}
+  <meta property="og:image" content="{{.OGImage}}">
+  <meta property="og:image:alt" content="{{.OGImageAlt}}">
+  {{- if .Published}}
+  <meta property="article:published_time" content="{{.Published}}">
+  {{- end}}
+  {{- if .Modified}}
+  <meta property="article:modified_time" content="{{.Modified}}">
+  {{- end}}
+  {{- range .Tags}}
+  <meta property="article:tag" content="{{.}}">
+  {{- end}}
+  <meta name="twitter:card" content="summary_large_image">
+  {{- if .Site.TwitterHandle}}
+  <meta name="twitter:site" content="@{{.Site.TwitterHandle}}">
+  {{- end}}
+  <meta name="twitter:title" content="{{.Title}}">
+  <meta name="twitter:description" content="{{.Description}}">
+  <meta name="twitter:image" content="{{.OGImage}}">
+  <meta name="twitter:image:alt" content="{{.OGImageAlt}}">
+  <link rel="alternate" type="application/rss+xml" title="{{.Site.Title}} — RSS feed" href="{{.RSSURL}}">
+  <link rel="icon" href="{{.FaviconSVG}}" type="image/svg+xml">
+  <link rel="icon" href="{{.FaviconPNG}}" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{{.AppleIcon}}">
+  <link rel="stylesheet" href="{{.ChromaCSS}}">
+  <link rel="stylesheet" href="{{.StyleCSS}}">
+  {{- if .JSONLD}}
+  <script type="application/ld+json">{{.JSONLD}}</script>
+  {{- end}}
+  <script src="{{.AppJS}}" defer></script>
+</head>
+{{end}}
+
+{{define "skip"}}
+<a class="skip-link" href="#main">Skip to content</a>
+{{end}}
+
+{{define "header"}}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{.HomeURL}}"{{if eq .Section "home"}} aria-current="page"{{end}}><span class="brand-prompt" aria-hidden="true">~/</span><span class="brand-name">{{.Site.Title}}</span></a>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        <li><a href="{{.BlogURL}}"{{if eq .Section "blog"}} aria-current="{{if .SectionExact}}page{{else}}true{{end}}"{{end}}>Blog</a></li>
+        <li><a href="{{.ProjectsURL}}"{{if eq .Section "projects"}} aria-current="page"{{end}}>Projects</a></li>
+        <li><a href="{{.AboutURL}}"{{if eq .Section "about"}} aria-current="page"{{end}}>About</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-brand"><span class="brand-prompt" aria-hidden="true">~/</span>{{.Site.Title}} <span class="footer-sep" aria-hidden="true">·</span> © {{.Year}} {{.Site.Author}}</p>
+    <ul class="footer-links">
+      {{- range .Site.Social}}
+      <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
+      {{- end}}
+      {{- if .Site.RepoURL}}
+      <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Source</a></li>
+      {{- end}}
+      <li><a href="{{.RSSURL}}">RSS</a></li>
+    </ul>
+  </div>
+</footer>
+{{end}}

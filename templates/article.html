@@ -1,0 +1,95 @@
+{{template "head" .Common}}
+<body class="page-article">
+{{template "skip" .}}
+<progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>
+{{template "header" .Common}}
+<main id="main" tabindex="-1">
+  <div class="container">
+    <header class="article-header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="{{.HomeURL}}">Home</a></li>
+          <li><a href="{{.BlogURL}}">Blog</a></li>
+          <li><span aria-current="page">{{.Post.Title}}</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">Article</p>
+      <h1 class="article-title">{{.Post.Title}}</h1>
+      <p class="article-lead">{{.Post.Description}}</p>
+      <div class="article-meta">
+        <span>{{.Post.Author}}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Published <time datetime="{{.Post.DateISO}}">{{.Post.DateDisplay}}</time></span>
+        {{- if .Post.UpdatedISO}}
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Updated <time datetime="{{.Post.UpdatedISO}}">{{.Post.UpdatedDisplay}}</time></span>
+        {{- end}}
+        <span class="dot" aria-hidden="true">·</span>
+        <span>{{.Post.ReadingMinutes}} min read</span>
+        {{- if .Post.Tags}}
+        <span class="tag-list" aria-label="Tags">
+          {{- range .Post.Tags}}<span class="tag">{{.}}</span>{{end}}
+        </span>
+        {{- end}}
+      </div>
+    </header>
+
+    {{- if .Post.CoverURL}}
+    <figure class="post-cover">
+      <img src="{{.Post.CoverURL}}" alt="" decoding="async">
+    </figure>
+    {{- end}}
+
+    <div class="article-layout{{if .ShowTOC}} has-toc{{end}}">
+      <div class="article-main">
+        {{- if .ShowTOC}}
+        <details class="toc-mobile">
+          <summary>Table of contents</summary>
+          <nav aria-label="Table of contents">
+            <ol class="toc-list">
+              {{- range .TOC}}
+              <li class="toc-h{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
+              {{- end}}
+            </ol>
+          </nav>
+        </details>
+        {{- end}}
+        <article class="prose article-body" data-article>
+          {{.Body}}
+        </article>
+        <a class="back-link" href="{{.BlogURL}}"><span aria-hidden="true">←</span> All articles</a>
+        {{- if or .Newer .Older}}
+        <nav class="post-nav" aria-label="More articles">
+          {{- with .Newer}}
+          <a class="nav-prev" href="{{.URL}}" rel="prev">
+            <span class="nav-label"><span aria-hidden="true">←</span> Newer article</span>
+            <span class="nav-title">{{.Title}}</span>
+          </a>
+          {{- end}}
+          {{- with .Older}}
+          <a class="nav-next" href="{{.URL}}" rel="next">
+            <span class="nav-label">Older article <span aria-hidden="true">→</span></span>
+            <span class="nav-title">{{.Title}}</span>
+          </a>
+          {{- end}}
+        </nav>
+        {{- end}}
+      </div>
+      {{- if .ShowTOC}}
+      <aside class="toc-desktop">
+        <nav aria-label="Table of contents">
+          <p class="toc-title">On this page</p>
+          <ol class="toc-list">
+            {{- range .TOC}}
+            <li class="toc-h{{.Level}}"><a href="#{{.ID}}">{{.Text}}</a></li>
+            {{- end}}
+          </ol>
+        </nav>
+      </aside>
+      {{- end}}
+    </div>
+  </div>
+</main>
+{{template "footer" .Common}}
+</body>
+</html>

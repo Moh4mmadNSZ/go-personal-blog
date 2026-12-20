@@ -35,8 +35,8 @@ This site defines a small set of color tokens and gives each one a job:
 
 The accent color is warm and easy to spot against charcoal, but color is never
 the only signal. Links are underlined, the active navigation item has a
-visible marker and `aria-current="page"`, and focus states use an outline as
-well as a color change.
+visible marker and an `aria-current` value, and focus states use an outline
+as well as a color change.
 
 ```css
 :root {

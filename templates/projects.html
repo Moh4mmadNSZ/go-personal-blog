@@ -1,0 +1,59 @@
+{{template "head" .Common}}
+<body class="page-projects">
+{{template "skip" .}}
+{{template "header" .Common}}
+<main id="main" tabindex="-1">
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">Portfolio</p>
+      <h1 class="page-title">Projects</h1>
+      <p class="page-lead">Things I have built, written up as short case notes: what each project does, the tools behind it, and where to find the code.</p>
+    </header>
+
+    {{- if .HasSamples}}
+    <p class="notice" role="note"><strong>Example entries are labelled.</strong> Projects marked <span class="badge badge-sample">Sample</span> are template placeholders, not completed work. Replace them with your own projects in <code>content/projects/</code>.</p>
+    {{- end}}
+
+    {{- if .Projects}}
+    <div class="project-list">
+      {{- range .Projects}}
+      <article class="project" id="{{.Anchor}}" aria-labelledby="{{.Anchor}}-title">
+        <div class="project-head">
+          <span class="project-number" aria-hidden="true">{{.Number}}</span>
+          <h2 class="project-title" id="{{.Anchor}}-title">{{.Title}}</h2>
+          {{- if .Sample}}<span class="badge badge-sample">Sample</span>{{end}}
+        </div>
+        <p class="project-desc">{{.Description}}</p>
+        <div class="project-stack">
+          <ul class="tag-list" aria-label="Stack">
+            {{- range .Stack}}<li class="tag">{{.}}</li>{{end}}
+          </ul>
+        </div>
+        {{- if .CoverURL}}
+        <img class="project-cover" src="{{.CoverURL}}" alt="" loading="lazy" decoding="async">
+        {{- end}}
+        {{- if or .RepoURL .DemoURL}}
+        <div class="project-links">
+          {{- if .RepoURL}}<a class="btn btn-secondary" href="{{.RepoURL}}" rel="noopener noreferrer">Repository <span aria-hidden="true">↗</span></a>{{end}}
+          {{- if .DemoURL}}<a class="btn btn-secondary" href="{{.DemoURL}}" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a>{{end}}
+        </div>
+        {{- end}}
+        {{- if .Body}}
+        <div class="prose project-body">
+          {{.Body}}
+        </div>
+        {{- end}}
+      </article>
+      {{- end}}
+    </div>
+    {{- else}}
+    <div class="empty-state">
+      <p>No projects have been added yet.</p>
+      <p>Add Markdown files under <code>content/projects/</code> to build this page.</p>
+    </div>
+    {{- end}}
+  </div>
+</main>
+{{template "footer" .Common}}
+</body>
+</html>

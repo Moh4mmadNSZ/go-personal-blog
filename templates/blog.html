@@ -1,33 +1,72 @@
-<!DOCTYPE html>
+{{template "head" .Common}}
+<body class="page-blog">
+{{template "skip" .}}
+{{template "header" .Common}}
+<main id="main" tabindex="-1">
+  <div class="container">
+    <header class="page-header">
+      <p class="eyebrow">Archive</p>
+      <h1 class="page-title">Blog</h1>
+      <p class="page-lead">{{.Site.BlogIntro}}</p>
+    </header>
 
-<html>
+    {{- if .Tags}}
+    <div class="tag-cloud" aria-label="Tags used across all articles">
+      <span class="tag-cloud-label">Tags</span>
+      {{- range .Tags}}
+      <span class="tag">{{.Name}}<span class="tag-count" aria-label="{{.Count}} articles">· {{.Count}}</span></span>
+      {{- end}}
+    </div>
+    {{- end}}
 
-<head>
-<title>Blog</title>
-</head>
+    {{- if .Posts}}
+    <ol class="post-list">
+      {{- range .Posts}}
+      <li class="post-row">
+        <time class="post-row-date" datetime="{{.DateISO}}">{{.DateDisplay}}</time>
+        <div class="post-row-body">
+          <h2 class="post-row-title"><a href="{{.URL}}">{{.Title}}</a></h2>
+          <p class="post-row-desc">{{.Description}}</p>
+          <p class="post-row-meta">
+            <span>{{.ReadingMinutes}} min read</span>
+            {{- if .Tags}}
+            <span class="tag-list" aria-label="Tags">
+              {{- range .Tags}}<span class="tag">{{.}}</span>{{end}}
+            </span>
+            {{- end}}
+          </p>
+        </div>
+      </li>
+      {{- end}}
+    </ol>
+    {{- else}}
+    <div class="empty-state">
+      <p>No published articles yet.</p>
+      <p>This blog is ready for its first post. Published articles will be listed here, newest first.</p>
+    </div>
+    {{- end}}
 
-
-<body>
-
-<h1>
-My Blog Posts
-</h1>
-
-
-<h2>
-Learning Golang
-</h2>
-
-
-<p>
-My journey learning backend development
-</p>
-
-
-<a href="/">
-Home
-</a>
-
+    {{- if gt .TotalPages 1}}
+    <nav class="pagination" aria-label="Blog pages">
+      <div>
+        {{- if .PrevURL}}<a class="step" href="{{.PrevURL}}" rel="prev"><span aria-hidden="true">←</span> Newer posts</a>{{end}}
+      </div>
+      <ol class="pagination-pages">
+        {{- range .Pages}}
+        {{- if .Current}}
+        <li><span class="current" aria-current="page">{{.Number}}</span></li>
+        {{- else}}
+        <li><a href="{{.URL}}" aria-label="Page {{.Number}}">{{.Number}}</a></li>
+        {{- end}}
+        {{- end}}
+      </ol>
+      <div>
+        {{- if .NextURL}}<a class="step" href="{{.NextURL}}" rel="next">Older posts <span aria-hidden="true">→</span></a>{{end}}
+      </div>
+    </nav>
+    {{- end}}
+  </div>
+</main>
+{{template "footer" .Common}}
 </body>
-
 </html>

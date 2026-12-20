@@ -11,6 +11,7 @@ package render
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -47,6 +48,27 @@ type Options struct {
 	// BasePath is the site path prefix ("/" or "/repo/"). Root-relative links
 	// and images inside Markdown are prefixed with it.
 	BasePath string
+	// HeadingPrefix is prepended to generated heading IDs (and therefore to
+	// heading anchor hrefs and TOC entry IDs). Project pages render several
+	// Markdown bodies into one HTML document, so each body uses its project
+	// slug as a prefix to keep element IDs unique across the page.
+	HeadingPrefix string
+}
+
+var headingPrefixRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+
+func normalizeHeadingPrefix(p string) string {
+	if headingPrefixRe.MatchString(p) {
+		return p
+	}
+	return ""
+}
+
+func joinHeadingID(prefix, id string) string {
+	if prefix == "" || id == "" {
+		return id
+	}
+	return prefix + id
 }
 
 var (
@@ -240,7 +262,7 @@ func inlineText(n ast.Node, src []byte) string {
 // collectTOC walks the parsed AST and records h2–h4 headings together with the
 // IDs goldmark's auto-heading-ID parser assigned, so TOC links always match
 // the rendered anchors.
-func collectTOC(doc ast.Node, src []byte) []TOCEntry {
+func collectTOC(doc ast.Node, src []byte, prefix string) []TOCEntry {
 	var entries []TOCEntry
 	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
@@ -255,6 +277,7 @@ func collectTOC(doc ast.Node, src []byte) []TOCEntry {
 		if idStr == "" {
 			idStr = slugHeading(text)
 		}
+		idStr = joinHeadingID(prefix, idStr)
 		if idStr == "" {
 			return ast.WalkContinue, nil
 		}
@@ -288,7 +311,17 @@ func slugHeading(s string) string {
 // functions take effect for the kinds it registers; all other node kinds
 // continue to use Goldmark's standard HTML renderer.
 type customRenderer struct {
-	basePath string
+	basePath      string
+	headingPrefix string
+}
+
+func (c customRenderer) headingIDFor(n *ast.Heading, src []byte) (id, text string) {
+	text = inlineText(n, src)
+	id = headingID(n, src)
+	if id == "" {
+		id = slugHeading(text)
+	}
+	return joinHeadingID(c.headingPrefix, id), text
 }
 
 func (c customRenderer) Extend(m goldmark.Markdown) {
@@ -309,11 +342,7 @@ func (c customRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 
 func (c customRenderer) renderHeading(w util.BufWriter, src []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
 	n := node.(*ast.Heading)
-	id := headingID(n, src)
-	text := inlineText(n, src)
-	if id == "" {
-		id = slugHeading(text)
-	}
+	id, text := c.headingIDFor(n, src)
 	if entering {
 		_, _ = w.WriteString("<h")
 		_, _ = w.WriteString(strconv.Itoa(n.Level))
@@ -474,7 +503,7 @@ func (c customRenderer) renderCodeBlock(w util.BufWriter, src []byte, node ast.N
 
 func (c customRenderer) renderTable(w util.BufWriter, src []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
 	if entering {
-		_, _ = w.WriteString("<div class=\"table-wrap\">\n<table>\n")
+		_, _ = w.WriteString("<div class=\"table-wrap\" tabindex=\"0\">\n<table>\n")
 	} else {
 		_, _ = w.WriteString("</table>\n</div>\n")
 	}
@@ -485,6 +514,7 @@ func (c customRenderer) renderTable(w util.BufWriter, src []byte, node ast.Node,
 // Headings receive stable IDs via goldmark's auto-heading-ID parser option.
 func Render(src string, opts Options) (*Result, error) {
 	basePath := normalizeBasePath(opts.BasePath)
+	prefix := normalizeHeadingPrefix(opts.HeadingPrefix)
 	gm := goldmark.New(
 		goldmark.WithExtensions(
 			extension.Table,
@@ -492,7 +522,7 @@ func Render(src string, opts Options) (*Result, error) {
 			extension.TaskList,
 			extension.Linkify,
 			extension.Footnote,
-			customRenderer{basePath: basePath},
+			customRenderer{basePath: basePath, headingPrefix: prefix},
 		),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
@@ -503,7 +533,7 @@ func Render(src string, opts Options) (*Result, error) {
 	)
 	source := []byte(src)
 	doc := gm.Parser().Parse(text.NewReader(source))
-	toc := collectTOC(doc, source)
+	toc := collectTOC(doc, source, prefix)
 	var buf strings.Builder
 	if err := gm.Renderer().Render(&buf, source, doc); err != nil {
 		return nil, fmt.Errorf("render: %w", err)
