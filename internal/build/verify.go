@@ -46,8 +46,10 @@ var (
 )
 
 type linkRef struct {
-	kind  string // a, link, script, img
-	value string
+	kind   string // a, link, script, img
+	value  string
+	rel    string
+	target string
 }
 
 type htmlPage struct {
@@ -416,7 +418,7 @@ func inspectHTML(rel string, raw []byte) (*htmlPage, []string) {
 				p.mainID = attrs["id"]
 			case "a":
 				if href, ok := attrs["href"]; ok {
-					p.links = append(p.links, linkRef{kind: "a", value: href})
+					p.links = append(p.links, linkRef{kind: "a", value: href, rel: attrs["rel"], target: attrs["target"]})
 				} else {
 					addIssue("<a> without href")
 				}
@@ -613,6 +615,9 @@ func checkLink(pageRel string, l linkRef, cfg *config.Site, siteFiles map[string
 	if raw == "" {
 		return fmt.Sprintf("%s has an empty target", label)
 	}
+	if l.target != "" {
+		return fmt.Sprintf("%s uses target=%q; generated pages must not force new windows", label, l.target)
+	}
 	u, err := url.Parse(raw)
 	if err != nil {
 		return fmt.Sprintf("%s is not a valid URL: %v", label, err)
@@ -621,8 +626,11 @@ func checkLink(pageRel string, l linkRef, cfg *config.Site, siteFiles map[string
 	if scheme != "" {
 		switch scheme {
 		case "http", "https":
-			if l.kind == "link" || u.Host == "" {
-				return ""
+			if l.kind == "script" {
+				return fmt.Sprintf("%s loads a third-party script; scripts must be same-origin", label)
+			}
+			if l.kind == "a" {
+				return externalAnchorProblem(label, l.rel)
 			}
 			return ""
 		case "mailto", "tel":
@@ -638,9 +646,13 @@ func checkLink(pageRel string, l linkRef, cfg *config.Site, siteFiles map[string
 	}
 	if u.Host != "" {
 		// Protocol-relative external URL.
-		if l.kind == "link" || l.kind == "img" || l.kind == "script" || u.Host != "" {
-			return ""
+		if l.kind == "script" {
+			return fmt.Sprintf("%s loads a third-party script; scripts must be same-origin", label)
 		}
+		if l.kind == "a" {
+			return externalAnchorProblem(label, l.rel)
+		}
+		return ""
 	}
 
 	// Internal reference.
@@ -702,6 +714,18 @@ func checkLink(pageRel string, l linkRef, cfg *config.Site, siteFiles map[string
 		}
 	}
 	return ""
+}
+
+// externalAnchorProblem enforces the outbound-link policy: no new windows and
+// rel="noopener" (templates also add noreferrer) so linked sites cannot reach
+// back through window.opener.
+func externalAnchorProblem(label, rel string) string {
+	for _, tok := range strings.Fields(strings.ToLower(rel)) {
+		if tok == "noopener" {
+			return ""
+		}
+	}
+	return fmt.Sprintf("%s is an external link without rel=\"noopener\"", label)
 }
 
 func linkKindTag(kind string) string {

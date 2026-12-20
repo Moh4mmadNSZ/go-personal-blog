@@ -151,6 +151,9 @@ type ProjectsPage struct {
 // AboutPage is the standalone About page model.
 type AboutPage struct {
 	Common
+	// Heading is the page's own H1 from frontmatter title, without the site
+	// name suffix used in Common.Title.
+	Heading        string
 	Body           template.HTML
 	UpdatedISO     string
 	UpdatedDisplay string
@@ -630,6 +633,7 @@ func (s *siteData) buildViews() (*siteViews, error) {
 	}
 	ap := AboutPage{Common: s.baseCommon("about", true)}
 	ap.Title = fmt.Sprintf("%s · %s", pg.Title, s.cfg.Title)
+	ap.Heading = pg.Title
 	ap.Canonical = s.cfg.AbsURL("about/")
 	ap.Description = pg.Description
 	ap.Body = template.HTML(rendered.HTML) //nolint:gosec // sanitizer output from internal/render
