@@ -114,7 +114,8 @@ func resolveOutputDir(rootAbs, cfgOut, override string) (string, error) {
 	if rel == "." || rel == ".." || strings.HasPrefix(rel, "../") || strings.HasPrefix(rel, "/") {
 		return "", fmt.Errorf("build: output directory %q is not a safe relative directory", rel)
 	}
-	if reservedOutput[strings.SplitN(rel, "/", 2)[0]] {
+	top := strings.SplitN(rel, "/", 2)[0]
+	if reservedOutput[top] || strings.HasPrefix(top, ".") {
 		return "", fmt.Errorf("build: output directory %q collides with a reserved project path", rel)
 	}
 	outAbs := filepath.Join(rootAbs, filepath.FromSlash(rel))
@@ -419,6 +420,12 @@ func Run(opts Options) (*Result, error) {
 	staging, err := os.MkdirTemp(parent, "."+filepath.Base(s.outAbs)+".build-*")
 	if err != nil {
 		return nil, fmt.Errorf("build: create staging directory: %w", err)
+	}
+	// MkdirTemp uses 0700; the published directory should be world-readable
+	// like any normal static site root.
+	if err := os.Chmod(staging, 0o755); err != nil {
+		_ = os.RemoveAll(staging)
+		return nil, fmt.Errorf("build: set staging permissions: %w", err)
 	}
 	defer func() {
 		if staging != "" {

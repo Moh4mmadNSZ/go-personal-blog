@@ -777,6 +777,7 @@ func TestOutputDirOverrideAndGuards(t *testing.T) {
 		{"docs", "docs", "reserved"},
 		{"git", ".git", "reserved"},
 		{"github", ".github", "reserved"},
+		{"hidden top-level", ".cache", "reserved"},
 		{"go.mod", "go.mod", "reserved"},
 		{"site.yml", "site.yml", "reserved"},
 		{"existing file", "notadir", "not a directory"},
@@ -918,6 +919,27 @@ func TestPaginationBoundaries(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "public/blog/page/2/index.html")); !os.IsNotExist(err) {
 		t.Error("page 2 must not exist when only one page is needed")
+	}
+}
+
+func TestPublishedOutputPermissions(t *testing.T) {
+	root := newFixture(t)
+	if _, err := Run(Options{Root: root}); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(filepath.Join(root, "public"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm != 0o755 {
+		t.Errorf("public/ mode = %o, want 755", perm)
+	}
+	info, err = os.Stat(filepath.Join(root, "public", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := info.Mode().Perm(); perm != 0o644 {
+		t.Errorf("index.html mode = %o, want 644", perm)
 	}
 }
 
