@@ -426,6 +426,13 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   is intentionally excluded (it is `noindex` with no canonical URL).
 - These browser/Lighthouse tools were installed only under `/tmp` for
   auditing; they are not project dependencies or part of CI.
+- GitHub Actions: the `CI` workflow passed on commit `b562119` (run
+  `50685868231`: formatting, tidy check, vet, race tests, validate, build,
+  and generator build). The `Deploy to GitHub Pages` workflow reached
+  `configure-pages` and stopped there with `Get Pages site failed` / `Not
+  Found` because GitHub Pages is not yet enabled for the repository; this is
+  the expected first-run state until the owner sets Settings → Pages → Source
+  to **GitHub Actions**.
 
 ## Hosting and CI/CD
 
