@@ -398,6 +398,35 @@ nothing is published.
   `HEAD`, redirects, custom 404, no listings/traversal, `405` handling,
   preview base URL derivation, range requests.
 
+### Local verification snapshot (2026-12-21)
+
+Measured on the development machine (Linux, Go 1.26.8) against `blog serve`
+at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
+
+- `gofmt -l .` empty; `go mod tidy` clean; `go vet ./...` clean;
+  `go test -race ./...` all packages passing; `blog validate` passing;
+  `blog build` produced 9 pages (4 published posts, 1 draft excluded, 3
+  projects).
+- Playwright (headless Chrome) across 9 pages × 5 viewport widths (320, 375,
+  768, 1024, 1440 px): **0 horizontal-overflow failures** (45 checks).
+- axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A/AA + best-practice tags) on 9 pages at
+  375 px and 1440 px: **0 violations**. The only incomplete/manual-review items
+  are non-text separator/arrow glyphs flagged by the contrast heuristic.
+- Interactions verified: skip link visible on first Tab and moves focus to
+  `<main id="main">`; keyboard copy changes label and announces via live
+  region; TOC links resolve to existing heading IDs; reading progress updates
+  from 12 to 100 on scroll; mobile TOC disclosure and copy buttons usable;
+  page remains readable with JavaScript disabled; `prefers-reduced-motion`
+  yields instant scrolling and effectively zero transition duration.
+- Lighthouse 13.9.1 (default mobile preset, simulated throttling) on the six
+  indexable pages (Home, Blog, two articles, Projects, About): **Performance
+  100, Accessibility 100, Best Practices 100, SEO 100** on every page; LCP
+  1.1–1.2 s, FCP 1.1–1.2 s, TBT 0 ms, CLS 0, Speed Index 1.1–1.2 s. These
+  localhost scores are a snapshot and vary with hardware/network. The 404 page
+  is intentionally excluded (it is `noindex` with no canonical URL).
+- These browser/Lighthouse tools were installed only under `/tmp` for
+  auditing; they are not project dependencies or part of CI.
+
 ## Hosting and CI/CD
 
 ### Recommended: GitHub Pages via GitHub Actions
