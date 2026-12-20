@@ -152,10 +152,9 @@ Frontmatter (strict YAML; unknown keys fail the build):
 - Posts sort by `date` descending, then `slug` ascending for determinism.
 - Dates are date-only calendar values in UTC. RSS uses
   `date T00:00:00Z`; display dates and sitemap `lastmod` use the same UTC date.
-- Reading time is computed at build time from prose words excluding fenced or
-  indented code, rounded up, minimum 1 minute, at `words_per_minute`
-  (default 200, documented assumption). The estimate is intentionally simple
-  and deterministic.
+- Reading time is computed at build time from words outside fenced code blocks,
+  rounded up, minimum 1 minute, at `words_per_minute` (default 200, documented
+  assumption). The estimate is intentionally simple and deterministic.
 
 ### Projects
 
