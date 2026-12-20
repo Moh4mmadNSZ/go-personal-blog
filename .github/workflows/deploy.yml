@@ -1,0 +1,94 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege at the workflow level; the deploy job requests the Pages
+# permissions it needs, and its environment is protected by GitHub's OIDC
+# trusted publishing. No long-lived secrets are used or stored.
+permissions:
+  contents: read
+
+# Never run two Pages deployments at once, and do not cancel a deployment in
+# progress (it could leave the live site half-published).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate and build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # configure-pages reads the Pages site configuration (needed on private
+      # repositories; public repositories allow anonymous reads).
+      pages: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b917c7ceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting (gofmt)
+        shell: bash
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::These files are not gofmt-formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with the race detector
+        run: go test -race ./...
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # BLOG_BASE_URL (a repository variable) overrides the Pages-derived URL,
+      # e.g. for a custom domain or a renamed repository. Otherwise use the
+      # exact base URL that configure-pages reports for this repository.
+      - name: Validate content and generated output for the production base URL
+        env:
+          BLOG_BASE_URL: ${{ vars.BLOG_BASE_URL != '' && vars.BLOG_BASE_URL || format('{0}/', steps.pages.outputs.base_url) }}
+        run: go run ./cmd/blog validate
+
+      - name: Build production site
+        env:
+          BLOG_BASE_URL: ${{ vars.BLOG_BASE_URL != '' && vars.BLOG_BASE_URL || format('{0}/', steps.pages.outputs.base_url) }}
+        run: go run ./cmd/blog build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: public
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
