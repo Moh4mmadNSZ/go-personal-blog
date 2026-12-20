@@ -115,13 +115,13 @@ site.yml + content/**/*.md + static/** + templates/** (embedded in binary)
 
 | Package / path | Responsibility |
 | --- | --- |
-| `cmd/blog` | CLI with `validate`, `build`, and local `serve` subcommands. |
-| `internal/config` | Load and validate `site.yml`; normalize `base_url`; environment override. Derived absolute and site-relative URL helpers. |
-| `internal/content` | Parse frontmatter (`KnownFields`), validate metadata, generate/validate slugs, detect duplicates across all posts, exclude drafts, sort posts, compute reading time, load projects and pages. |
-| `internal/render` | Render trusted-out Markdown to safe HTML: raw HTML escaped, dangerous URLs neutralized, heading IDs + anchor links, TOC (h2–h4), code highlighting with copy markup, table wrapper, root-relative link rewriting for subpath hosting. |
-| `internal/build` | Build the in-memory site model, render every page with `html/template`, write feeds and metadata, copy assets, verify the generated tree, and publish atomically. |
-| `templates/` | Embedded semantic HTML templates with a shared head/header/footer. |
-| `static/assets/` | Embedded CSS, small vanilla JS, favicon files, and the default social card image. Copied to `/assets/` in output. |
+| `cmd/blog` | CLI with `validate`, `build`, and local `serve` subcommands; flags `-config`, `-out`, `-base-url`, and `-addr` (serve). Exit codes `0` success, `1` failure, `2` usage error. |
+| `internal/config` | Load and validate `site.yml` with strict known fields and single-document YAML; normalize and validate identity (`email`, `organization`, socials, `repo_url`, `twitter`), `base_url`, and numeric settings; apply the `BLOG_BASE_URL` environment override; derive absolute and site-relative URL helpers from the base path. |
+| `internal/content` | Parse frontmatter, validate metadata, generate/validate slugs, detect duplicate slugs across **all** posts including drafts, exclude drafts, sort posts, compute reading time, count prose words, load projects and pages, reject body H1 headings. |
+| `internal/render` | Render Markdown to safe HTML: raw HTML omitted (escaped placeholders), dangerous URLs dropped, heading IDs + anchor links, TOC (h2–h4), class-based Chroma highlighting with copy-button markup, table scroll wrapper, external-link `rel`, root-relative link rewriting for subpath hosting, optional heading-ID prefix for multi-body pages. |
+| `internal/build` | Build the in-memory site model, render every page with `html/template`, write feeds and metadata, copy assets, generate Chroma CSS, verify the generated tree, publish atomically, and serve the local preview. |
+| `templates/` | Embedded semantic `html/template` pages (`home`, `blog`, `article`, `projects`, `about`, `notfound`) using shared head/skip-link/header/footer partials. |
+| `static/assets/` | Embedded CSS, small vanilla JS, SVG/PNG icons, and the default social card. Copied to `/assets/` in output. |
 | `content/` | Source of truth for posts, projects, and the About page. |
 
 ## Content model
@@ -138,12 +138,15 @@ content/
 
 Frontmatter (strict YAML; unknown keys fail the build):
 
-- Required: `title`, `date` (`YYYY-MM-DD`, interpreted as a UTC calendar date).
-- Optional: `description` (falls back to the first prose paragraph, capped at
-  160 characters), `updated` (`YYYY-MM-DD`, must not precede `date`), `slug`
-  (defaults to a slugified title; must match `^[a-z0-9]+(-[a-z0-9]+)*$`),
-  `tags`, `draft` (default `false`), `cover` (absolute URL or site asset path),
-  `author` (defaults to the site author).
+- Required: `title` (≤120 runes), `date` (`YYYY-MM-DD`, interpreted as a UTC
+  calendar date).
+- Optional: `description` (falls back to the first prose paragraph with inline
+  Markdown punctuation stripped, capped at 160 runes), `updated` (`YYYY-MM-DD`,
+  must not precede `date`), `slug` (defaults to a slugified title; must match
+  `^[a-z0-9]+(-[a-z0-9]+)*$`), `tags` (trimmed, de-duplicated
+  case-insensitively), `draft` (default `false`), `cover` (absolute `http(s)`
+  URL or a site asset path under `static/` that must exist), `author`
+  (defaults to the site author).
 - Slug uniqueness is enforced across **all** posts, including drafts, so a
   draft can never collide with a published URL later.
 - Drafts are validated (metadata, body rules) but excluded from every public
@@ -158,20 +161,27 @@ Frontmatter (strict YAML; unknown keys fail the build):
 
 ### Projects
 
-- Required: `title`, `description`, `stack` (non-empty list), and at least one
-  of `repo` or `demo` (absolute `http(s)` URLs).
-- Optional: `featured` (used for home selection), `order` (ascending, then
-  title), `cover` (absolute URL or site asset path), `sample` (marks example
-  entries visibly as examples and triggers a notice on the Projects page).
-- The project body is rendered Markdown. Entries are content files; there is
-  no separate portfolio data store.
+- Required: `title` (≤120 runes), `description`, `stack` (non-empty list), and
+  at least one of `repo` or `demo` (absolute `http(s)` URLs).
+- Optional: `featured` (preferred in the Home page project preview), `order`
+  (ascending, then title), `cover` (absolute URL or site asset path), `sample`
+  (marks example entries visibly as examples and triggers a notice on the
+  Projects page).
+- The project slug and page anchor come from the filename (`real.md` →
+  `project-real`); duplicates are rejected. The project body is rendered
+  Markdown; entries are content files with no separate portfolio data store.
+- All project bodies render on one `/projects/` page. To keep heading IDs
+  unique across bodies, each project body is rendered with heading prefix
+  `project-<slug>--` (e.g. `project-real--overview`). The project card itself
+  uses `id="project-<slug>"` and `aria-labelledby="project-<slug>-title"`.
+  In-body fragment links must use the prefixed ID.
 
 ### Pages
 
 `content/pages/about.md` has `title`, optional `description` (same fallback as
-posts), optional `updated`, and a Markdown body. Home identity copy lives in
-`site.yml`, keeping all personal identity and profile configuration in one
-place. There is no second copy of the same facts.
+posts), optional `updated`, and a Markdown body. The page's H1 is the
+frontmatter title. Home identity copy, email, organization, and profile links
+live in `site.yml`, keeping personal identity configuration in one place.
 
 ## URL scheme and base path
 
@@ -193,74 +203,236 @@ path, so the same output works at a domain root or a project subpath.
 | RSS 2.0 | `rss.xml` | `rss.xml` |
 | Sitemap | `sitemap.xml` | `sitemap.xml` |
 | Robots | `robots.txt` | `robots.txt` |
-| Assets | `assets/*` | `assets/*` |
+| Assets | `assets/*` (includes generated `assets/chroma.css`) | `assets/*` |
+| Host headers | `_headers` (Cloudflare Pages / Netlify convention; not served by GitHub Pages) | — |
 
 Pagination shows `posts_per_page` articles per page (default 10); page 1 is the
 canonical blog index. Articles link to newer/older articles based on the same
-publication ordering.
+publication ordering. The Blog page uses an `<ol>` newest-first with a tag
+cloud (frequency-ordered) and an empty state with recent-post suggestions when
+nothing is published.
+
+## SEO, feeds, and structured data
+
+- Every indexable page has a unique `<title>`, meta description, canonical
+  URL, Open Graph metadata (`og:site_name`, `og:type`, `og:title`,
+  `og:description`, `og:url`, `og:image`, `og:image:alt`), Twitter card
+  metadata, and a `<link rel="alternate" type="application/rss+xml">`.
+  Article pages add `article:published_time`, `article:modified_time`, and
+  `article:tag`.
+- JSON-LD is emitted as a single block per page from `encoding/json` output
+  (with HTML-significant characters escaped) and validated by the verifier:
+  - Home: `WebSite`
+  - Blog index pages: `Blog`
+  - Article: `BlogPosting` with headline, description, dates, author,
+    publisher, `mainEntityOfPage`, keywords, optional image
+  - Projects: `CollectionPage`
+  - About: `AboutPage` with a `Person` `mainEntity` (name, job title, email
+    when configured, `worksFor` organization when configured, GitHub profile
+    URL)
+  - 404: none (and `noindex`, no canonical)
+- `rss.xml` is RSS 2.0 with channel title, link, description, `lastBuildDate`,
+  an `atom:link rel="self"`, and one item per published post (GUID = permalink,
+  RFC 1123 pubDate). Drafts never appear.
+- `sitemap.xml` lists every indexable generated page with canonical URL and
+  `lastmod` (post `updated` or `date`, About `updated`, build date for other
+  pages) and never lists 404 or drafts. `robots.txt` carries `User-agent: *`,
+  `Allow: /`, and a `Sitemap:` line.
 
 ## Markdown rendering and security policy
 
 - Goldmark is used with tables, strikethrough, task lists, linkify, footnotes,
   and automatic heading IDs. Raw HTML in Markdown is **not** trusted:
-  `html.WithUnsafe()` is never enabled, so raw HTML is omitted/escaped rather
-  than executed. Authors can use Markdown syntax only.
-- Link and image destinations are checked; dangerous URLs
-  (`javascript:`, `vbscript:`, `file:`, non-image `data:`) are not emitted as
-  attributes. External links get `rel="noopener noreferrer"`; images render
-  with `loading="lazy" decoding="async"` and alt text from Markdown.
-- Every Markdown heading receives a stable ID and a keyboard-focusable anchor
-  link. The TOC is generated from the same AST/IDs (h2–h4), and is displayed
-  when an article has at least three such headings.
-- Fenced code blocks are highlighted by Chroma at build time using a custom
-  dark style. Highlighting CSS is generated into `assets/chroma.css` from that
-  same style, so token classes and colors cannot drift apart. Unknown languages
-  fall back to plain text.
+  `html.WithUnsafe()` is never enabled, so raw HTML is replaced by Goldmark's
+  inert `<!-- raw HTML omitted -->` placeholder rather than executed. Authors
+  use Markdown syntax only.
+- Link and image destinations are checked; only relative references and the
+  `http`, `https`, `mailto`, and `tel` schemes are emitted. Everything else
+  (`javascript:`, `vbscript:`, `file:`, `data:`, including obfuscated forms
+  with embedded whitespace) is dropped.
+- External links get `rel="noopener noreferrer"`. Generated pages never use
+  `target="_blank"` or any `target` attribute.
+- Images render with `loading="lazy" decoding="async"` and the alt text from
+  Markdown (`![alt](src)`); the verifier rejects any generated `<img>` without
+  an `alt` attribute. Cover images written through frontmatter are marked
+  decorative (`alt=""`) because the title/description text is adjacent.
+- Every Markdown heading receives a stable ID from Goldmark's auto-heading-ID
+  parser plus a focusable `#` anchor link with an accessible label. The TOC is
+  collected from the same AST/IDs (h2–h4) and is displayed on articles with at
+  least three entries: a sticky desktop sidebar and a collapsible mobile
+  disclosure.
+- Fenced and indented code blocks are highlighted by Chroma at build time
+  using a custom dark style. Class-based CSS is generated into
+  `assets/chroma.css` from that same style, so token classes and colors cannot
+  drift apart. Each block is wrapped in `.code-wrap` with a language label, a
+  copy button (`hidden` until JavaScript reveals it), and a keyboard-focusable
+  `<pre tabindex="0">`. Unknown or empty languages fall back to plain text.
+- Markdown tables are wrapped in `<div class="table-wrap" tabindex="0">` so
+  wide tables scroll horizontally and are reachable by keyboard.
 - Root-relative links/images inside Markdown are prefixed with the configured
   base path. Relative and external URLs are left to the browser/link checker.
-- Article, project, and page bodies must not contain level-1 headings; the
-  template owns the single `<h1>` per page. Content validation reports a clear
-  error for `# Heading` in bodies.
+- Article, project, and page bodies must not contain level-1 headings or
+  setext `===` headings; the template owns the single `<h1>` per page. Content
+  validation reports a clear error for `# Heading` in bodies.
+
+## Accessibility and progressive enhancement
+
+- Dark theme with WCAG AA text contrast; system font stack with no remote
+  fonts. Focus-visible outlines are preserved and the skip link appears
+  immediately on keyboard focus (no transition delay). `prefers-reduced-motion`
+  disables animations, smooth scrolling, and transitions.
+- Semantic landmarks: one `<header>`, one `<main id="main" tabindex="-1">`, one
+  `<footer>`, labelled navigation (`Primary`, `Breadcrumb`, `Table of
+  contents`, `More articles`, `Blog pages`), and a single `<h1>` per page.
+- Article pages include a native `<progress class="reading-progress">` inside
+  `<main>` (labelled "Reading progress"); the script updates its value on
+  scroll.
+- Tag lists inside paragraphs use `role="list"` / `role="listitem"` so an
+  accessible name is permitted; the Blog tag cloud is a labelled group with
+  decorative separators hidden from assistive technology and counts rendered
+  as visually hidden "(N articles)" text.
+- `static/assets/app.js` is a small deferred progressive-enhancement script:
+  it reveals and wires copy buttons (clipboard write with keyboard support and
+  a visually hidden `role="status"` live region inside `<main>` that announces
+  "Code copied to clipboard." and resets the button label), and updates the
+  reading-progress bar. With JavaScript disabled the site remains fully
+  readable; copy buttons stay hidden and code blocks remain selectable.
+- No third-party scripts, analytics, trackers, or remote assets are emitted.
 
 ## Build, validation, and reliability
 
 - Every `build` runs content validation, renders into a sibling temporary
-  directory, runs `VerifyOutput`, and only then swaps the result into the
-  configured output directory. A failed build leaves the previous output
-  intact.
-- `VerifyOutput` is a production gate, not a formality. It checks required
-  files, unique non-empty titles, canonical URLs, meta descriptions, single
-  `<h1>`/`<main>` presence, unique element IDs, internal links and fragments
-  against the generated files, required structured data, RSS and sitemap
-  well-formedness and URL coverage, robots.txt, and the absence of draft URLs
-  from every artifact.
-- Output/configuration paths are validated as relative paths without `..`; the
-  builder refuses to target the project root, the filesystem root, the content
-  directory, or a path outside it.
-- The local preview server binds `127.0.0.1` by default, supports only `GET`
-  and `HEAD`, sends security headers, prevents directory listings, serves a
-  custom 404 page, enforces timeouts, and shuts down gracefully. It is a
+  staging directory, runs `VerifyOutput`, and only then swaps the result into
+  the configured output directory. A failed build leaves the previous output
+  intact. The staging directory is created `0755` before the swap and written
+  files are `0644`.
+- `validate` runs the identical content and full-output verification against a
+  temporary directory and never writes or deletes the configured output
+  directory.
+- Output/configuration path guards: the output directory must be a clean
+  relative path strictly inside the project root; absolute paths, `..`, `.`,
+  backslashes, reserved top-level names (`cmd`, `content`, `docs`, `internal`,
+  `static`, `templates`, `node_modules`, `.git`, `.github`, `go.mod`,
+  `go.sum`, `site.yml`, `README.md`, `LICENSE`), and any dot-prefixed
+  top-level directory are rejected. It must not overlap `content_dir`,
+  contain the project root, or be a symlink/non-directory; existing output
+  files that are not regular files are rejected. `content_dir` and
+  `output_dir` must be clean relative directories inside the project root;
+  `-config` may be relative to the project root or absolute. Local covers
+  must exist under `static/`.
+- `VerifyOutput` is a production gate, not a formality. It checks:
+  - **Required artifacts** exist: pages, `404.html`, `rss.xml`, `sitemap.xml`,
+    `robots.txt`, `_headers`, and all assets including generated
+    `assets/chroma.css`. Non-regular files (e.g. symlinks) are rejected.
+  - **Draft exclusion**: no draft page file exists and no public output file
+    contains `blog/<draft-slug>/`.
+  - **Per-page metadata and structure**: `lang`, charset, responsive viewport,
+    exactly one non-empty `<title>`, unique titles, exactly one non-empty meta
+    description, unique descriptions, expected canonical URL, unique
+    canonicals, `og:site_name`, `og:type`, `og:url` equal to canonical,
+    `og:title` equal to `<title>`, `og:description` equal to the meta
+    description, absolute `http(s)` `og:image`, `og:image:alt`, complete
+    Twitter card metadata, exactly one `<main>` with `id="main"`, and exactly
+    one `<h1>`.
+  - **404 page**: must be `noindex`, must not declare a canonical URL, must not
+    include JSON-LD, and must not appear in the sitemap. Indexable pages must
+    not be `noindex`.
+  - **Unique element IDs** within each page.
+  - **Structured data**: exactly one JSON-LD block with the expected type per
+    page; valid JSON; `@context`, required name/headline and description;
+    `BlogPosting` URL/`mainEntityOfPage` equal to canonical, author, RFC 3339
+    dates; `AboutPage`/`Blog`/`CollectionPage` checks.
+  - **Links and assets**: every `href`/`src` resolves to a generated file,
+    directory index, or existing fragment within the base path; no path
+    escapes the output; external direct article links resolve to published
+    article pages; external http(s) anchors must carry `rel` containing
+    `noopener` and no link may have a `target` attribute; third-party
+    `<script>` sources are rejected; `javascript:`, `data:` (for links), and
+    other disallowed schemes are rejected.
+  - **HTML policy**: inline `on*` event handler attributes, `style`
+    attributes, empty `id` attributes, `<a>` without `href`, `<img>` without
+    `src`/`alt`, and `<iframe>`, `<object>`, `<embed>`, or `<form>` elements
+    are rejected.
+  - **Feeds**: `rss.xml` is well-formed RSS 2.0 with channel title,
+    description, link, valid RFC 1123 `lastBuildDate`, correct
+    `atom:link rel="self"`, and every published article present with matching
+    link, GUID, and pubDate; `sitemap.xml` is well-formed, every loc is inside
+    the configured base URL and corresponds to a generated indexable page,
+    every indexable page is listed once, and `lastmod` is `YYYY-MM-DD`;
+    `robots.txt` includes `User-agent` and the `Sitemap:` line; `_headers`
+    carries a same-origin Content-Security-Policy.
+- The local preview server (`blog serve`) binds `127.0.0.1:8080` by default,
+  builds into a temp directory using `http://<host>:<port>/` as its base URL,
+  and supports only `GET` and `HEAD` (other methods get `405` with
+  `Allow: GET, HEAD`). It sets a strict CSP (`default-src 'self'; script-src
+  'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self';
+  connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';
+  frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`, and `Cache-Control: no-store`. It never lists
+  directories, rejects path traversal, redirects extension-less directory URLs
+  with `301`, serves the custom 404 page with status `404`, handles range
+  requests, enforces read/header timeouts, and shuts down gracefully. It is a
   development convenience, not deployed.
+
+## Testing
+
+- `internal/config/config_test.go` — defaults, YAML strictness, base URL
+  normalization/validation, identity/social/e-mail validation, numeric bounds,
+  environment override.
+- `internal/content/content_test.go` — frontmatter splitting, date/slug/tag/
+  cover validation, duplicate detection including drafts, ordering, headings,
+  reading time, projects, pages, fallbacks.
+- `internal/render/render_test.go` — Markdown features, raw-HTML omission,
+  dangerous URL neutralization, heading anchors/TOC, code blocks, tables,
+  external links, base-path rewriting, project heading prefix, inline mode.
+- `internal/build/build_test.go` — full fixture site across all pages, drafts
+  excluded everywhere, base URL overrides, empty states, pagination boundary,
+  output-directory guards, local/external/traversal covers, JSON-LD escaping,
+  determinism, permissions (`0755`/`0644`), failed-build preservation of prior
+  output, `Validate` leaving output untouched.
+- `internal/build/verify_test.go` — a clean build passes, and each verifier
+  gate is exercised with targeted defect mutations (plus multi-issue
+  aggregation).
+- `internal/build/serve_test.go` — routes, content types, security headers,
+  `HEAD`, redirects, custom 404, no listings/traversal, `405` handling,
+  preview base URL derivation, range requests.
 
 ## Hosting and CI/CD
 
 ### Recommended: GitHub Pages via GitHub Actions
 
-- `.github/workflows/ci.yml` runs on pushes and pull requests: `gofmt` check,
-  `go vet`, `go test -race`, content validation, production build, and binary
-  build. Permissions: `contents: read`.
-- `.github/workflows/deploy.yml` runs on pushes to `main` and manual dispatch:
-  a build job runs the same checks and builds with the base URL from
-  `actions/configure-pages` (overridable with repository variable
-  `BLOG_BASE_URL`), uploads the Pages artifact, and a separate deploy job with
-  `pages: write` and `id-token: write` publishes it through GitHub's OIDC-based
-  Pages deployment. No long-lived credentials are stored.
-- **Manual setup is required once:** in repository Settings → Pages, set the
-  source to **GitHub Actions**. Custom domains are configured there. If Pages
-  is not enabled, `actions/configure-pages` fails; enable it and rerun the
-  workflow. The default `base_url` in `site.yml` is the project-site URL for
-  the current repository; update it or set the `BLOG_BASE_URL` repository
-  variable when renaming the repository or adding a custom domain.
+- `.github/workflows/ci.yml` runs on pushes to `main`, pull requests, and
+  manual dispatch: `gofmt` check, `go mod tidy` cleanliness check (`git diff
+  --exit-code -- go.mod go.sum`), `go vet`, `go test -race`, content
+  validation, production build, and binary build with `-trimpath`. Workflow
+  and job permissions: `contents: read` only; checkout uses
+  `persist-credentials: false`.
+- `.github/workflows/deploy.yml` runs on pushes to `main` and manual dispatch
+  with a `pages` concurrency group and `cancel-in-progress: false`:
+  - The `build` job (`contents: read`, `pages: read`) runs `gofmt`, vet, race
+    tests, `actions/configure-pages`, validation and build with
+    `BLOG_BASE_URL` set to the repository variable when defined or otherwise
+    `format('{0}/', steps.pages.outputs.base_url)`, then uploads `public/`
+    with `actions/upload-pages-artifact`.
+  - The separate `deploy` job (`needs: build`; `pages: write`,
+    `id-token: write`; environment `github-pages`) publishes the artifact with
+    `actions/deploy-pages` through GitHub's OIDC-based Pages deployment. No
+    long-lived credentials are stored.
+- All third-party Actions are pinned to full commit SHAs with the release tag
+  in a trailing comment: `checkout` v7.0.1, `setup-go` v7.1.0,
+  `configure-pages` v6.0.0, `upload-pages-artifact` v5.0.1, `deploy-pages`
+  v5.0.1.
+- **Manual setup is required once:** in repository Settings → Pages →
+  Build and deployment, set the source to **GitHub Actions**. If Pages is not
+  enabled, `actions/configure-pages` fails and the deployment is skipped;
+  enable it and rerun the workflow. The workflows do not and cannot change
+  repository settings themselves.
+- The default `base_url` in `site.yml` is the project-site URL for the current
+  repository (`https://moh4mmadsz.github.io/go-personal-blog/`). Update it or
+  set the `BLOG_BASE_URL` repository variable when renaming the repository or
+  adding a custom domain; `BLOG_BASE_URL` takes precedence over the
+  `configure-pages` output and is normalized to a trailing slash.
 
 ### Alternatives (same build output)
 
@@ -286,19 +458,28 @@ publication ordering.
   origin root. This is a hosting constraint, not a generator bug.
 - No database, admin panel, authentication, comments, search, or analytics are
   part of the architecture. The content is the Git repository itself.
-- Draft preview is intentionally the same as publishing: remove/switch
-  `draft: false` or use `serve`, which builds the local site (drafts stay
-  excluded unless edited to be non-draft). There is no separate draft preview
-  mode in the initial scope.
+- Draft preview is intentionally the same as publishing: switch
+  `draft: false` temporarily to preview, or add the post and leave it
+  published. `blog serve` excludes drafts just like production.
+- Deployment through the included workflows has not yet run successfully in
+  GitHub Actions; it is blocked on enabling Pages once in the repository
+  settings, which is an owner action.
 
 ## Assumptions recorded
 
 - The site is English (`language: en`) and dates are UTC calendar dates.
 - Reading time is prose-only at 200 words per minute by default.
 - A TOC is shown for articles with at least three h2–h4 headings.
-- Sample projects and articles are clearly labelled; the About page and
-  identity copy use only information present in the repository (Computer
-  Engineering student, learning Go backend development, GitHub profile) and
-  configurable placeholders where facts are not known.
+- Identity copy is provided by the site owner: display name **Moh4mmad**,
+  role **DevOps Engineer and Junior Backend Developer** at **Tecso-Dev**,
+  public email `nasirzadehmohammad180@gmail.com`, and GitHub profile
+  `https://github.com/Moh4mmadNSZ`. Repository URL
+  `https://github.com/Moh4mmadNSZ/go-personal-blog`. No other personal history
+  or location is asserted.
+- Two of the three projects (`example-cli-notes.md`, `example-status-page.md`)
+  are intentionally labelled sample entries with `example.com` links, kept at
+  the owner's request until real projects replace them.
+- One draft article (`content/posts/profiling-go-http-services.md`) is kept as
+  a validated, non-public draft.
 - Builds are deterministic for a given commit, configuration, and base URL;
   only the footer copyright year uses the build year.
