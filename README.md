@@ -30,7 +30,7 @@ Live site (once GitHub Pages is enabled for the repository):
   reduced-motion support, accessible copy-code status announcements, a
   keyboard-scrollable table wrapper, and WCAG AA contrast in a dark theme.
 - **Performance** — pre-rendered HTML, system font stack, one small
-  stylesheet, generated syntax-highlighting CSS, and roughly 2 KB of
+  stylesheet, generated syntax-highlighting CSS, and about 3 KB of
   progressive-enhancement JavaScript.
 - **Verification gate** — every build renders into a temporary directory and
   runs a verifier over the generated HTML, feeds, links, fragments, metadata,

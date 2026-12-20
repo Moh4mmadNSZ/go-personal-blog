@@ -37,7 +37,7 @@ article content to preserve.
 | Markdown in Git | Yes, at build time | Yes, but needs a server or build step to serve it | Yes |
 | Runtime / operations | None in production | Always-running service, monitoring, restarts, scaling | None in production |
 | Security surface | Build machine + static files only | Public server, HTTP middleware, dependency patching, TLS/ops | Build toolchain only |
-| Performance / CWV | Pre-rendered HTML, tiny CSS, ~2 KB JS, no API calls | Warm server or CDN cache required; extra network hops | Pre-rendered HTML |
+| Performance / CWV | Pre-rendered HTML, tiny CSS, ~3 KB JS, no API calls | Warm server or CDN cache required; extra network hops | Pre-rendered HTML |
 | SEO / social | Full control at build time (canonical, OG, JSON-LD, RSS, sitemap) | Requires careful SSR/meta handling | Good, with theme constraints |
 | Maintainability | One Go toolchain, small dependency set, existing packages reused | Backend + frontend toolchains and API contract | Adds a second ecosystem/toolchain beyond Go |
 | Deployment | Build in CI, publish static artifact | Needs a host with Go runtime or container support | Build in CI, publish static artifact |
