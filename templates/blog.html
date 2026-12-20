@@ -11,10 +11,10 @@
     </header>
 
     {{- if .Tags}}
-    <div class="tag-cloud" aria-label="Tags used across all articles">
-      <span class="tag-cloud-label">Tags</span>
+    <div class="tag-cloud" role="group" aria-label="Tags used across all articles">
+      <span class="tag-cloud-label" aria-hidden="true">Tags</span>
       {{- range .Tags}}
-      <span class="tag">{{.Name}}<span class="tag-count" aria-label="{{.Count}} articles">· {{.Count}}</span></span>
+      <span class="tag">{{.Name}}<span class="tag-count"><span aria-hidden="true">· {{.Count}}</span><span class="sr-only"> ({{.Count}} articles)</span></span></span>
       {{- end}}
     </div>
     {{- end}}
@@ -30,8 +30,8 @@
           <p class="post-row-meta">
             <span>{{.ReadingMinutes}} min read</span>
             {{- if .Tags}}
-            <span class="tag-list" aria-label="Tags">
-              {{- range .Tags}}<span class="tag">{{.}}</span>{{end}}
+            <span class="tag-list" role="list" aria-label="Tags">
+              {{- range .Tags}}<span class="tag" role="listitem">{{.}}</span>{{end}}
             </span>
             {{- end}}
           </p>

@@ -1,9 +1,9 @@
 {{template "head" .Common}}
 <body class="page-article">
 {{template "skip" .}}
-<progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>
 {{template "header" .Common}}
 <main id="main" tabindex="-1">
+  <progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>
   <div class="container">
     <header class="article-header">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -27,8 +27,8 @@
         <span class="dot" aria-hidden="true">·</span>
         <span>{{.Post.ReadingMinutes}} min read</span>
         {{- if .Post.Tags}}
-        <span class="tag-list" aria-label="Tags">
-          {{- range .Post.Tags}}<span class="tag">{{.}}</span>{{end}}
+        <span class="tag-list" role="list" aria-label="Tags">
+          {{- range .Post.Tags}}<span class="tag" role="listitem">{{.}}</span>{{end}}
         </span>
         {{- end}}
       </div>

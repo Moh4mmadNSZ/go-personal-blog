@@ -13,14 +13,21 @@
         <a class="btn btn-primary" href="{{.BlogURL}}">Read the blog</a>
         <a class="btn btn-secondary" href="{{.ProjectsURL}}">See projects</a>
       </div>
-      {{- if or .Site.Social .Site.RepoURL}}
-      <ul class="hero-links" aria-label="Profiles">
-        {{- range $i, $s := .Site.Social}}
-        {{- if $i}}<li class="sep" aria-hidden="true">/</li>{{end}}
-        <li><a href="{{$s.URL}}" rel="me noopener noreferrer">{{$s.Name}}</a></li>
+      {{- if or .Site.Social .Site.Email .Site.RepoURL}}
+      <ul class="hero-links" aria-label="Profiles and contact">
+        {{- $sep := false}}
+        {{- range .Site.Social}}
+        {{- if $sep}}<li class="sep" aria-hidden="true">/</li>{{end}}
+        <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
+        {{- $sep = true}}
+        {{- end}}
+        {{- if .Site.Email}}
+        {{- if $sep}}<li class="sep" aria-hidden="true">/</li>{{end}}
+        <li><a href="mailto:{{.Site.Email}}">Email</a></li>
+        {{- $sep = true}}
         {{- end}}
         {{- if .Site.RepoURL}}
-        {{- if .Site.Social}}<li class="sep" aria-hidden="true">/</li>{{end}}
+        {{- if $sep}}<li class="sep" aria-hidden="true">/</li>{{end}}
         <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Site source</a></li>
         {{- end}}
       </ul>
@@ -45,8 +52,8 @@
             <p class="post-row-meta">
               <span>{{.ReadingMinutes}} min read</span>
               {{- if .Tags}}
-              <span class="tag-list" aria-label="Tags">
-                {{- range .Tags}}<span class="tag">{{.}}</span>{{end}}
+              <span class="tag-list" role="list" aria-label="Tags">
+                {{- range .Tags}}<span class="tag" role="listitem">{{.}}</span>{{end}}
               </span>
               {{- end}}
             </p>

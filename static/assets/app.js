@@ -13,7 +13,9 @@
     live.className = "sr-only";
     live.setAttribute("role", "status");
     live.setAttribute("aria-live", "polite");
-    document.body.appendChild(live);
+    // Keep the status region inside the main landmark rather than directly
+    // under <body>.
+    (document.querySelector("main") || document.body).appendChild(live);
 
     var announce = function (message) {
       live.textContent = "";

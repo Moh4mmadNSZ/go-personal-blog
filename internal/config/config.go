@@ -36,6 +36,8 @@ type Site struct {
 	Tagline        string   `yaml:"tagline"`
 	Intro          string   `yaml:"intro"`
 	BlogIntro      string   `yaml:"blog_intro"`
+	Email          string   `yaml:"email"`
+	Organization   string   `yaml:"organization"`
 	RepoURL        string   `yaml:"repo_url"`
 	TwitterHandle  string   `yaml:"twitter"`
 	Language       string   `yaml:"language"`
@@ -54,6 +56,7 @@ type Site struct {
 var (
 	languageRe = regexp.MustCompile(`^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$`)
 	twitterRe  = regexp.MustCompile(`^[A-Za-z0-9_]{1,15}$`)
+	emailRe    = regexp.MustCompile(`^[A-Za-z0-9._%+\-]+@[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]*[A-Za-z0-9])?)+$`)
 )
 
 // defaults returns the built-in configuration; site.yml may override any key.
@@ -118,6 +121,8 @@ func (s *Site) Validate() error {
 	s.Tagline = strings.TrimSpace(s.Tagline)
 	s.Intro = strings.TrimSpace(s.Intro)
 	s.BlogIntro = strings.TrimSpace(s.BlogIntro)
+	s.Email = strings.TrimSpace(s.Email)
+	s.Organization = strings.TrimSpace(s.Organization)
 	s.RepoURL = strings.TrimSpace(s.RepoURL)
 	s.TwitterHandle = strings.TrimPrefix(strings.TrimSpace(s.TwitterHandle), "@")
 
@@ -150,6 +155,9 @@ func (s *Site) Validate() error {
 		if err := validateHTTPURL("repo_url", s.RepoURL); err != nil {
 			return err
 		}
+	}
+	if s.Email != "" && (len(s.Email) > 254 || !emailRe.MatchString(s.Email)) {
+		return fmt.Errorf("config: email %q is not a valid email address", s.Email)
 	}
 	seenSocial := map[string]string{}
 	for i := range s.Social {

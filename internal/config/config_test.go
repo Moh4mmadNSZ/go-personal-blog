@@ -138,6 +138,10 @@ func TestValidationRules(t *testing.T) {
 		{"bad language", func(s *Site) { s.Language = "english" }, "language"},
 		{"bad twitter", func(s *Site) { s.TwitterHandle = "bad handle!" }, "twitter"},
 		{"bad repo", func(s *Site) { s.RepoURL = "github.com/x/y" }, "repo_url"},
+		{"bad email", func(s *Site) { s.Email = "not-an-email" }, "valid email address"},
+		{"email with whitespace", func(s *Site) { s.Email = "a b@example.com" }, "valid email address"},
+		{"email missing tld", func(s *Site) { s.Email = "user@localhost" }, "valid email address"},
+		{"email with mailto prefix", func(s *Site) { s.Email = "mailto:user@example.com" }, "valid email address"},
 		{"social missing name", func(s *Site) { s.Social = []Social{{URL: "https://x.test/"}} }, "name is required"},
 		{"social relative", func(s *Site) { s.Social = []Social{{Name: "X", URL: "/x"}} }, "absolute http"},
 		{"social duplicate", func(s *Site) {

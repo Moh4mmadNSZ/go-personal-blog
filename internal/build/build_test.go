@@ -21,6 +21,8 @@ role: "Developer"
 tagline: "Tagline for tests."
 intro: "Intro for tests."
 blog_intro: "Notes from the test suite."
+email: "tester@example.com"
+organization: "Example Org"
 repo_url: "https://github.com/example/test-blog"
 language: "en"
 social:
@@ -437,7 +439,11 @@ func TestRunBuildsCompleteSite(t *testing.T) {
 		`About body paragraph.`,
 		`Last updated <time datetime="2026-01-05">Jan 5, 2026</time>`,
 		`href="https://github.com/example" rel="me noopener noreferrer"`,
+		`href="mailto:tester@example.com"`,
 		`"@type":"AboutPage"`,
+		`"jobTitle":"Developer"`,
+		`"email":"mailto:tester@example.com"`,
+		`"worksFor":{"@type":"Organization","name":"Example Org"}`,
 		`href="/blog/about/"`,
 	} {
 		if !strings.Contains(about, want) {

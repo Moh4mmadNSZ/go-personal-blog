@@ -80,6 +80,9 @@
       {{- range .Site.Social}}
       <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
       {{- end}}
+      {{- if .Site.Email}}
+      <li><a href="mailto:{{.Site.Email}}">Email</a></li>
+      {{- end}}
       {{- if .Site.RepoURL}}
       <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Source</a></li>
       {{- end}}

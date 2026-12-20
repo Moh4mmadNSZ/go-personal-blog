@@ -349,6 +349,12 @@ func (s *siteData) aboutJSONLD(c Common, pg *content.Page) (template.JS, error) 
 	if s.cfg.Role != "" {
 		person["jobTitle"] = s.cfg.Role
 	}
+	if s.cfg.Email != "" {
+		person["email"] = "mailto:" + s.cfg.Email
+	}
+	if s.cfg.Organization != "" {
+		person["worksFor"] = map[string]any{"@type": "Organization", "name": s.cfg.Organization}
+	}
 	for _, soc := range s.cfg.Social {
 		if strings.Contains(strings.ToLower(soc.URL), "github.com") {
 			person["url"] = soc.URL
