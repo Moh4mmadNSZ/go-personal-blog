@@ -405,7 +405,7 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
 
 - `gofmt -l .` empty; `go mod tidy` clean; `go vet ./...` clean;
   `go test -race ./...` all packages passing; `blog validate` passing;
-  `blog build` produced 10 pages (5 published posts, 0 drafts, 3 projects).
+  `blog build` produced 10 pages (5 published posts, 0 drafts, 4 projects).
 - Playwright (headless Chrome) across 10 pages × 5 viewport widths (320, 375,
   768, 1024, 1440 px): **0 horizontal-overflow failures** (50 checks).
 - axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A/AA + best-practice tags) on 10 pages at
@@ -514,10 +514,11 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   `https://github.com/Moh4mmadNSZ`. Repository URL
   `https://github.com/Moh4mmadNSZ/go-personal-blog`. No other personal history
   or location is asserted.
-- The three projects (`go-personal-blog.md`, `minibank.md`, `snaplink.md`)
-  describe the owner's real public GitHub repositories, using only details
-  verified from those repositories and their READMEs. No sample project
-  entries remain, so the Projects page sample notice is not rendered.
+- The four projects (`go-personal-blog.md`, `minibank.md`, `snaplink.md`,
+  `sarmiz.md`) describe real public GitHub repositories, using only details
+  verified from those repositories and their documentation. Sarmiz is an
+  in-progress Tecso product and its entry states that clearly. No sample
+  project entries remain, so the Projects page sample notice is not rendered.
 - All five articles are published and no draft remains;
   `content/posts/profiling-go-http-services.md` was published by setting
   `draft: false`. Draft support is still implemented, documented, and covered
