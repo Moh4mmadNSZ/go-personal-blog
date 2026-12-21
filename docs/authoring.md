@@ -126,9 +126,10 @@ links whose target ID does not exist. Cross-project links should point to the
 `/projects/` page plus the project anchor, or to the specific heading ID.
 
 To add a project, create a new Markdown file in `content/projects/` and fill
-in the required fields. To remove the placeholder entries, delete
-`example-cli-notes.md` and `example-status-page.md`; the page's sample notice
-disappears automatically when no remaining project has `sample: true`.
+in the required fields. Real projects do not need a `sample` field; setting
+`sample: true` marks a template placeholder and makes the Projects page show
+its sample notice until no entries carry the flag. All current entries are
+real projects.
 
 ### About page (`content/pages/about.md`)
 
@@ -272,7 +273,8 @@ the next build.
 3. Use `featured: true` and/or `order` to control placement. Omit `sample`
    (or set `sample: false`) for real work.
 4. For in-body heading links, remember the `project-acme-cli--` ID prefix.
-5. Remove `sample: true` / `example-*` files when replacing placeholders.
+5. Keep `sample` unset (or `sample: false`); remove `sample: true` when
+   replacing a placeholder with real work.
 
 ### Update About or site identity
 

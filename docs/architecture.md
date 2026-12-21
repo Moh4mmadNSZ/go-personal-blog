@@ -405,34 +405,35 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
 
 - `gofmt -l .` empty; `go mod tidy` clean; `go vet ./...` clean;
   `go test -race ./...` all packages passing; `blog validate` passing;
-  `blog build` produced 9 pages (4 published posts, 1 draft excluded, 3
-  projects).
-- Playwright (headless Chrome) across 9 pages × 5 viewport widths (320, 375,
-  768, 1024, 1440 px): **0 horizontal-overflow failures** (45 checks).
-- axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A/AA + best-practice tags) on 9 pages at
-  375 px and 1440 px: **0 violations**. The only incomplete/manual-review items
-  are non-text separator/arrow glyphs flagged by the contrast heuristic.
-- Interactions verified: skip link visible on first Tab and moves focus to
-  `<main id="main">`; keyboard copy changes label and announces via live
-  region; TOC links resolve to existing heading IDs; reading progress updates
-  from 12 to 100 on scroll; mobile TOC disclosure and copy buttons usable;
-  page remains readable with JavaScript disabled; `prefers-reduced-motion`
-  yields instant scrolling and effectively zero transition duration.
-- Lighthouse 13.9.1 (default mobile preset, simulated throttling) on the six
-  indexable pages (Home, Blog, two articles, Projects, About): **Performance
+  `blog build` produced 10 pages (5 published posts, 0 drafts, 3 projects).
+- Playwright (headless Chrome) across 10 pages × 5 viewport widths (320, 375,
+  768, 1024, 1440 px): **0 horizontal-overflow failures** (50 checks).
+- axe-core 4.14.1 (WCAG 2.0/2.1/2.2 A/AA + best-practice tags) on 10 pages at
+  375 px and 1440 px: **0 violations** (20 runs). The only
+  incomplete/manual-review items are non-text separator/arrow glyphs flagged
+  by the contrast heuristic.
+- Interactions verified on the published Profiling article: skip link visible
+  on first Tab and moves focus to `<main id="main">`; keyboard copy changes
+  label and announces via live region; TOC links resolve to existing heading
+  IDs; reading progress updates from 0 to 100 on scroll; mobile TOC disclosure
+  and copy buttons usable; page remains readable with JavaScript disabled;
+  `prefers-reduced-motion` yields instant scrolling and effectively zero
+  transition duration.
+- Lighthouse 13.9.1 (default mobile preset, simulated throttling) on all nine
+  indexable pages (Home, Blog, five articles, Projects, About): **Performance
   100, Accessibility 100, Best Practices 100, SEO 100** on every page; LCP
-  1.1–1.2 s, FCP 1.1–1.2 s, TBT 0 ms, CLS 0, Speed Index 1.1–1.2 s. These
+  1.1–1.4 s, FCP 1.1–1.4 s, TBT 0 ms, CLS 0, Speed Index 1.1–1.4 s. These
   localhost scores are a snapshot and vary with hardware/network. The 404 page
   is intentionally excluded (it is `noindex` with no canonical URL).
 - These browser/Lighthouse tools were installed only under `/tmp` for
   auditing; they are not project dependencies or part of CI.
-- GitHub Actions: the `CI` workflow passed on commit `b562119` (run
-  `50685868231`: formatting, tidy check, vet, race tests, validate, build,
-  and generator build). The `Deploy to GitHub Pages` workflow reached
-  `configure-pages` and stopped there with `Get Pages site failed` / `Not
-  Found` because GitHub Pages is not yet enabled for the repository; this is
-  the expected first-run state until the owner sets Settings → Pages → Source
-  to **GitHub Actions**.
+- GitHub Actions: the `CI` workflow passed on commit `cf5a1dc` (run
+  `50686172377`: formatting, tidy check, vet, race tests, validate, build,
+  and generator build). GitHub Pages was enabled with **Source: GitHub
+  Actions**, and the `Deploy to GitHub Pages` workflow succeeded (run
+  `50752547579`), publishing the live site; spot checks on the deployed site
+  returned HTTP 200 for the home page, Blog, RSS feed, and sitemap, and HTTP
+  404 for a missing path.
 
 ## Hosting and CI/CD
 
@@ -497,9 +498,10 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
 - Draft preview is intentionally the same as publishing: switch
   `draft: false` temporarily to preview, or add the post and leave it
   published. `blog serve` excludes drafts just like production.
-- Deployment through the included workflows has not yet run successfully in
-  GitHub Actions; it is blocked on enabling Pages once in the repository
-  settings, which is an owner action.
+- Deployment through the included workflows succeeded to GitHub Pages after
+  Pages was enabled once in the repository settings (Source: GitHub Actions).
+  A fork or newly created repository needs that same one-time owner step;
+  the workflows never change repository settings themselves.
 
 ## Assumptions recorded
 
@@ -512,10 +514,13 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   `https://github.com/Moh4mmadNSZ`. Repository URL
   `https://github.com/Moh4mmadNSZ/go-personal-blog`. No other personal history
   or location is asserted.
-- Two of the three projects (`example-cli-notes.md`, `example-status-page.md`)
-  are intentionally labelled sample entries with `example.com` links, kept at
-  the owner's request until real projects replace them.
-- One draft article (`content/posts/profiling-go-http-services.md`) is kept as
-  a validated, non-public draft.
+- The three projects (`go-personal-blog.md`, `minibank.md`, `snaplink.md`)
+  describe the owner's real public GitHub repositories, using only details
+  verified from those repositories and their READMEs. No sample project
+  entries remain, so the Projects page sample notice is not rendered.
+- All five articles are published and no draft remains;
+  `content/posts/profiling-go-http-services.md` was published by setting
+  `draft: false`. Draft support is still implemented, documented, and covered
+  by tests.
 - Builds are deterministic for a given commit, configuration, and base URL;
   only the footer copyright year uses the build year.

@@ -6,8 +6,7 @@ page are Markdown files in Git; `blog build` turns them into a complete static
 site in `public/`. There is no database, no admin panel, no authentication, no
 runtime server, and no third-party script or analytics.
 
-Live site (once GitHub Pages is enabled for the repository):
-<https://moh4mmadsz.github.io/go-personal-blog/>
+Live site: <https://moh4mmadsz.github.io/go-personal-blog/>
 
 ## What is included
 
@@ -160,10 +159,11 @@ Two workflows are included:
 All third-party Actions are pinned to full commit SHAs with the release tag
 in a comment. Checkout uses `persist-credentials: false`.
 
-**Manual setup required once:** in the repository on GitHub, open
-**Settings → Pages → Build and deployment**, set **Source** to **GitHub
-Actions**, and save. Then run the **Deploy to GitHub Pages** workflow or push
-to `main`. Until Pages is enabled, the `configure-pages` step fails and the
+**Pages setup:** GitHub Pages is enabled for this repository with **Source**
+set to **GitHub Actions**. Pushes to `main` and manual runs of the **Deploy to
+GitHub Pages** workflow build and publish the site. If you fork or recreate the
+repository, enable Pages once in **Settings → Pages → Build and deployment**
+before the first run; until then the `configure-pages` step fails and the
 deployment is skipped. Repository settings are never changed by the workflows
 or by this project.
 
@@ -224,15 +224,9 @@ and verification design.
 
 ## Known limitations
 
-- **Deployment is unverified until GitHub Pages is enabled.** The workflows
-  are in place, and local builds, tests, and preview checks pass, but the
-  first successful Pages deployment requires the manual step above.
 - **GitHub Pages ignores `_headers`.** Security headers are sent by the local
   preview server and applied on hosts that honour `_headers`; GitHub Pages
   itself serves static files without custom headers.
-- **Project examples are placeholders.** Two of the three project entries
-  (`example-cli-notes.md`, `example-status-page.md`) are explicitly labelled
-  sample content with `example.com` links; replace them with real work.
 - **Draft preview is the same as publishing.** `blog serve` excludes drafts
   like production; to preview a draft locally, temporarily set
   `draft: false`, or use the `Build` API in tests. There is no separate

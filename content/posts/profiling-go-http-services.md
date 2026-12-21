@@ -2,13 +2,10 @@
 title: "Profiling Go HTTP Services: Field Notes"
 description: "Working notes on profiling a Go HTTP service with pprof, tracing slow handlers, and turning measurements into small, verifiable fixes."
 date: "2026-12-20"
-draft: true
+draft: false
 tags: ["go", "performance", "http"]
 cover: ""
 ---
-
-> Draft: these notes are still being edited and are excluded from the
-> published site, feeds, and sitemap until `draft` is removed or set to false.
 
 A slow endpoint is rarely slow for the reason it looks like from the outside.
 These are working notes on measuring a Go HTTP service before changing it.
