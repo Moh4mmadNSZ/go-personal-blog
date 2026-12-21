@@ -466,7 +466,7 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   enable it and rerun the workflow. The workflows do not and cannot change
   repository settings themselves.
 - The default `base_url` in `site.yml` is the project-site URL for the current
-  repository (`https://moh4mmadsz.github.io/go-personal-blog/`). Update it or
+  repository (`https://moh4mmadnsz.github.io/go-personal-blog/`). Update it or
   set the `BLOG_BASE_URL` repository variable when renaming the repository or
   adding a custom domain; `BLOG_BASE_URL` takes precedence over the
   `configure-pages` output and is normalized to a trailing slash.

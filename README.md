@@ -6,7 +6,7 @@ page are Markdown files in Git; `blog build` turns them into a complete static
 site in `public/`. There is no database, no admin panel, no authentication, no
 runtime server, and no third-party script or analytics.
 
-Live site: <https://moh4mmadsz.github.io/go-personal-blog/>
+Live site: <https://moh4mmadnsz.github.io/go-personal-blog/>
 
 ## What is included
 
@@ -99,7 +99,7 @@ pagination, home-page post count, content directory, and output directory.
 Unknown keys are rejected. See [`docs/authoring.md`](docs/authoring.md) for
 every field and default.
 
-The default `base_url` is `https://moh4mmadsz.github.io/go-personal-blog/`.
+The default `base_url` is `https://moh4mmadnsz.github.io/go-personal-blog/`.
 Change it in `site.yml` when using a custom domain or when the repository is
 renamed; the base path is automatically applied to every internal link and
 asset URL.
