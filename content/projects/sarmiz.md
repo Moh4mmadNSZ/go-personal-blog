@@ -3,7 +3,7 @@ title: "Sarmiz"
 description: "A QR menu and table-ordering product for cafes and restaurants, being built by a three-person Tecso intern team with Go microservices and a React frontend."
 stack: ["Go", "gRPC", "NATS JetStream", "PostgreSQL", "React", "TypeScript"]
 repo: "https://github.com/Tecso-Dev/sarmiz"
-featured: false
+featured: true
 order: 4
 ---
 
