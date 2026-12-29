@@ -10,10 +10,10 @@ import (
 	"io"
 	"os"
 
-	"my-blog/internal/build"
+	"moh4mmad.dev/internal/build"
 )
 
-const usageText = `blog is the static site generator for go-personal-blog.
+const usageText = `blog is the static site generator for moh4mmad.dev.
 
 Usage:
   blog <command> [flags]

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"my-blog/internal/config"
+	"moh4mmad.dev/internal/config"
 )
 
 const testConfigYAML = `title: "Test Blog"

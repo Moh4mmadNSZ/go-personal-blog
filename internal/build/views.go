@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"my-blog/internal/config"
-	"my-blog/internal/content"
-	"my-blog/internal/render"
+	"moh4mmad.dev/internal/config"
+	"moh4mmad.dev/internal/content"
+	"moh4mmad.dev/internal/render"
 )
 
 // Common carries layout, navigation, asset, and SEO metadata shared by every
@@ -37,6 +37,7 @@ type Common struct {
 	BlogURL     string
 	ProjectsURL string
 	AboutURL    string
+	GitHubURL   string
 	RSSURL      string
 
 	FaviconSVG string
@@ -45,6 +46,11 @@ type Common struct {
 	ChromaCSS  string
 	StyleCSS   string
 	AppJS      string
+
+	HeroPhotoSrc     string
+	HeroPhotoSrcset  string
+	AboutPhotoSrc    string
+	AboutPhotoSrcset string
 
 	Year int
 }
@@ -132,11 +138,13 @@ type ProjectCard struct {
 	Title       string
 	URL         string
 	Description string
+	Category    string
 	Stack       []string
 	StackText   string
 	RepoURL     string
 	DemoURL     string
 	CoverURL    string
+	CoverAlt    string
 	Sample      bool
 	Body        template.HTML
 }
@@ -216,6 +224,16 @@ func effectiveDate(p *content.Post) string {
 // baseCommon builds the shared view fields every page starts from.
 func (s *siteData) baseCommon(section string, sectionExact bool) Common {
 	rel := s.cfg.RelURL
+	githubURL := ""
+	for _, soc := range s.cfg.Social {
+		if strings.Contains(strings.ToLower(soc.URL), "github.com") {
+			githubURL = soc.URL
+			break
+		}
+	}
+	if githubURL == "" {
+		githubURL = s.cfg.RepoURL
+	}
 	return Common{
 		Site:         s.cfg,
 		Description:  s.cfg.Description,
@@ -228,6 +246,7 @@ func (s *siteData) baseCommon(section string, sectionExact bool) Common {
 		BlogURL:      rel("blog/"),
 		ProjectsURL:  rel("projects/"),
 		AboutURL:     rel("about/"),
+		GitHubURL:    githubURL,
 		RSSURL:       rel("rss.xml"),
 		FaviconSVG:   rel("assets/favicon.svg"),
 		FaviconPNG:   rel("assets/favicon-32.png"),
@@ -235,7 +254,15 @@ func (s *siteData) baseCommon(section string, sectionExact bool) Common {
 		ChromaCSS:    rel("assets/chroma.css"),
 		StyleCSS:     rel("assets/style.css"),
 		AppJS:        rel("assets/app.js"),
-		Year:         s.year,
+		HeroPhotoSrc: rel("assets/photos/portrait-hero.jpg"),
+		HeroPhotoSrcset: rel("assets/photos/portrait-hero-480.webp") + " 480w, " +
+			rel("assets/photos/portrait-hero-720.webp") + " 720w, " +
+			rel("assets/photos/portrait-hero-1040.webp") + " 1040w",
+		AboutPhotoSrc: rel("assets/photos/portrait-about.jpg"),
+		AboutPhotoSrcset: rel("assets/photos/portrait-about-400.webp") + " 400w, " +
+			rel("assets/photos/portrait-about-640.webp") + " 640w, " +
+			rel("assets/photos/portrait-about-880.webp") + " 880w",
+		Year: s.year,
 	}
 }
 
@@ -361,6 +388,7 @@ func (s *siteData) aboutJSONLD(c Common, pg *content.Page) (template.JS, error) 
 			break
 		}
 	}
+	person["image"] = s.cfg.AbsURL("assets/photos/portrait-about-640.webp")
 	doc := map[string]any{
 		"@context":    "https://schema.org",
 		"@type":       "AboutPage",
@@ -416,17 +444,23 @@ func (s *siteData) buildProjectCards() ([]ProjectCard, error) {
 			return nil, fmt.Errorf("render project %s: %w", pr.File, err)
 		}
 		anchor := "project-" + pr.Slug
+		coverAlt := pr.CoverAlt
+		if coverAlt == "" && pr.Cover != "" {
+			coverAlt = "Preview image for " + pr.Title
+		}
 		cards = append(cards, ProjectCard{
 			Anchor:      anchor,
 			Number:      fmt.Sprintf("%02d", i+1),
 			Title:       pr.Title,
 			URL:         s.cfg.RelURL("projects/") + "#" + anchor,
 			Description: pr.Description,
+			Category:    pr.Category,
 			Stack:       append([]string(nil), pr.Stack...),
 			StackText:   strings.Join(pr.Stack, " · "),
 			RepoURL:     pr.Repo,
 			DemoURL:     pr.Demo,
 			CoverURL:    s.coverURL(pr.Cover),
+			CoverAlt:    coverAlt,
 			Sample:      pr.Sample,
 			Body:        template.HTML(rendered.HTML), //nolint:gosec // sanitizer output from internal/render
 		})
@@ -496,7 +530,7 @@ func (s *siteData) buildViews() (*siteViews, error) {
 		}
 		home.RecentPosts = append(home.RecentPosts, s.card(p))
 	}
-	home.Projects = homeProjects(projectCards, featured, 3)
+	home.Projects = homeProjects(projectCards, featured, s.cfg.HomeProjects)
 	home.JSONLD, err = s.websiteJSONLD()
 	if err != nil {
 		return nil, err

@@ -1,10 +1,13 @@
 ---
 title: "snaplink"
 description: "A Go URL shortener with custom codes, atomic click counting in Redis, and deployment manifests for Docker, Kubernetes, and Helm."
+category: "Microservice"
 stack: ["Go", "Redis", "Docker", "Kubernetes", "Helm"]
 repo: "https://github.com/Moh4mmadNSZ/snaplink"
+cover: "assets/projects/snaplink.webp"
+cover_alt: "Concept preview of snaplink showing a short-link browser window, the POST /api/links JSON response, a Redis Lua counter script, and a click chart."
 featured: false
-order: 3
+order: 5
 ---
 
 snaplink is a small URL-shortener service written in Go. It creates short

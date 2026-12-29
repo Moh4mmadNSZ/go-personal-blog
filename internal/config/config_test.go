@@ -26,8 +26,8 @@ func TestDefaults(t *testing.T) {
 	if s.Title == "" || s.Author == "" || s.Description == "" {
 		t.Fatalf("defaults missing required fields: %+v", s)
 	}
-	if s.WordsPerMinute != 200 || s.PostsPerPage != 10 || s.HomePosts != 3 {
-		t.Errorf("unexpected defaults: wpm=%d ppp=%d home=%d", s.WordsPerMinute, s.PostsPerPage, s.HomePosts)
+	if s.WordsPerMinute != 200 || s.PostsPerPage != 10 || s.HomePosts != 3 || s.HomeProjects != 4 {
+		t.Errorf("unexpected defaults: wpm=%d ppp=%d home=%d projects=%d", s.WordsPerMinute, s.PostsPerPage, s.HomePosts, s.HomeProjects)
 	}
 	if s.BasePath() != "/" || s.BaseURL != "http://localhost:8080/" {
 		t.Errorf("unexpected base URL/path: %q %q", s.BaseURL, s.BasePath())
@@ -50,9 +50,14 @@ language: "en-US"
 social:
   - name: "GitHub"
     url: "https://github.com/jane"
+focus:
+  - title: " Backend "
+    detail: " Go services "
+    tools: [" Go ", "go", "PostgreSQL"]
 words_per_minute: 180
 posts_per_page: 5
 home_posts: 2
+home_projects: 3
 content_dir: "content"
 output_dir: "dist"
 `)
@@ -68,6 +73,15 @@ output_dir: "dist"
 	}
 	if s.TwitterHandle != "jane_doe" {
 		t.Errorf("twitter handle = %q", s.TwitterHandle)
+	}
+	if s.HomeProjects != 3 {
+		t.Errorf("home_projects = %d, want 3", s.HomeProjects)
+	}
+	if len(s.Focus) != 1 || s.Focus[0].Title != "Backend" || s.Focus[0].Detail != "Go services" {
+		t.Errorf("focus not trimmed: %+v", s.Focus)
+	}
+	if len(s.Focus[0].Tools) != 2 || s.Focus[0].Tools[0] != "Go" || s.Focus[0].Tools[1] != "PostgreSQL" {
+		t.Errorf("focus tools not normalized: %#v", s.Focus[0].Tools)
 	}
 
 	_, err = Load(writeTempConfig(t, "title: X\nunknown_key: yes\n"))
@@ -150,6 +164,15 @@ func TestValidationRules(t *testing.T) {
 		{"zero wpm", func(s *Site) { s.WordsPerMinute = 0 }, "words_per_minute"},
 		{"zero posts per page", func(s *Site) { s.PostsPerPage = 0 }, "posts_per_page"},
 		{"zero home posts", func(s *Site) { s.HomePosts = 0 }, "home_posts"},
+		{"zero home projects", func(s *Site) { s.HomeProjects = 0 }, "home_projects"},
+		{"focus missing title", func(s *Site) { s.Focus = []Focus{{Detail: "D"}} }, "focus[0].title"},
+		{"focus missing detail", func(s *Site) { s.Focus = []Focus{{Title: "T"}} }, "focus[0].detail"},
+		{"focus duplicate title", func(s *Site) {
+			s.Focus = []Focus{{Title: "Go", Detail: "A"}, {Title: " go ", Detail: "B"}}
+		}, "duplicated"},
+		{"focus blank tool", func(s *Site) { s.Focus = []Focus{{Title: "Go", Detail: "A", Tools: []string{" "}}} }, "empty value"},
+		{"focus long title", func(s *Site) { s.Focus = []Focus{{Title: strings.Repeat("x", 81), Detail: "A"}} }, "title is too long"},
+		{"focus long detail", func(s *Site) { s.Focus = []Focus{{Title: "Go", Detail: strings.Repeat("x", 301)}} }, "detail is too long"},
 		{"absolute output", func(s *Site) { s.OutputDir = "/tmp/out" }, "relative path"},
 		{"traversal output", func(s *Site) { s.OutputDir = "../out" }, "safe relative"},
 		{"root output", func(s *Site) { s.OutputDir = "." }, "safe relative"},

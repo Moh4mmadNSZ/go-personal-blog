@@ -185,7 +185,7 @@ func Serve(opts PreviewOptions) error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.MkdirTemp("", "go-personal-blog-serve-*")
+	tmp, err := os.MkdirTemp("", "moh4mmad-dev-serve-*")
 	if err != nil {
 		return fmt.Errorf("serve: create temp directory: %w", err)
 	}

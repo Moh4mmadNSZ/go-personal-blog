@@ -1,4 +1,4 @@
-module my-blog
+module moh4mmad.dev
 
 go 1.22
 

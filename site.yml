@@ -3,13 +3,14 @@
 # See README.md and docs/authoring.md for the full reference.
 
 title: "Moh4mmad"
-description: "Blog and portfolio of Moh4mmad, a DevOps engineer and junior backend developer at Tecso-Dev: notes on Go, backend services, and reliable software."
+description: "Portfolio and writing of Moh4mmad, a DevOps engineer and junior backend developer at Tecso-Dev: Go services, dependable infrastructure, and local-first products."
+# Keep the existing repository path until the GitHub repository itself is renamed.
 base_url: "https://moh4mmadnsz.github.io/go-personal-blog/"
 author: "Moh4mmad"
 role: "DevOps Engineer and Junior Backend Developer"
-tagline: "Notes on Go, backend engineering, infrastructure, and the craft of building software that lasts."
-intro: "I'm Moh4mmad, a DevOps engineer and junior backend developer at Tecso-Dev. This is where I write about Go, backend systems, infrastructure, and the practical lessons I learn while building and operating software."
-blog_intro: "Long-form notes on Go, backend engineering, DevOps, accessibility, and the unglamorous details that make software dependable."
+tagline: "Go services, dependable infrastructure, and software that holds up after the demo."
+intro: "I'm Moh4mmad, a DevOps engineer and junior backend developer at Tecso-Dev. I work across backend services, deployment workflows, and the interfaces that make them useful — from Go ledgers and containerised delivery to Flutter apps and static sites."
+blog_intro: "Field notes on Go, backend engineering, DevOps, accessibility, and the small decisions that make software dependable."
 email: "nasirzadehmohammad180@gmail.com"
 organization: "Tecso-Dev"
 repo_url: "https://github.com/Moh4mmadNSZ/go-personal-blog"
@@ -19,8 +20,23 @@ social:
   - name: "GitHub"
     url: "https://github.com/Moh4mmadNSZ"
 
+focus:
+  - title: "Backend services"
+    detail: "Go HTTP services with clear boundaries, strict validation, and data that stays correct under concurrency."
+    tools: ["Go", "HTTP", "PostgreSQL", "Redis"]
+  - title: "DevOps & delivery"
+    detail: "Containerised workflows, CI/CD pipelines, Kubernetes probes, and the operational details that make a deploy repeatable."
+    tools: ["Docker", "Kubernetes", "Helm", "GitHub Actions"]
+  - title: "Interfaces with substance"
+    detail: "Flutter apps and accessible web interfaces, including RTL layouts, local-first storage, and careful state handling."
+    tools: ["Flutter", "Dart", "SQLite", "Accessibility"]
+  - title: "Static web & craft"
+    detail: "Fast, semantic sites generated at build time, with readable typography, minimal JavaScript, and an honest pipeline."
+    tools: ["HTML", "CSS", "Go templates", "Performance"]
+
 words_per_minute: 200
 posts_per_page: 10
 home_posts: 3
+home_projects: 4
 content_dir: "content"
 output_dir: "public"

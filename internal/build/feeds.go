@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"my-blog/internal/content"
+	"moh4mmad.dev/internal/content"
 )
 
 type rssFeed struct {

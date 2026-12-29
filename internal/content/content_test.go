@@ -265,6 +265,7 @@ func TestProjects(t *testing.T) {
 	writeFile(t, dir, "second.md", `---
 title: "Second Project"
 description: "Second description."
+category: "Web app"
 stack: ["Go", "CSS"]
 repo: "https://github.com/example/second"
 demo: "https://example.com/demo"
@@ -272,6 +273,7 @@ featured: true
 sample: true
 order: 2
 cover: "assets/images/second.png"
+cover_alt: "A concept preview of the second project."
 ---
 Body with ## Heading.
 `)
@@ -296,6 +298,9 @@ order: 1
 	if projects[1].Slug != "second" || !projects[1].Featured || !projects[1].Sample || projects[1].Demo == "" {
 		t.Errorf("second project = %+v", projects[1])
 	}
+	if projects[1].Category != "Web app" || projects[1].CoverAlt != "A concept preview of the second project." {
+		t.Errorf("second project metadata = %+v", projects[1])
+	}
 	if _, err := LoadAllProjects(filepath.Join(dir, "missing")); err == nil {
 		t.Error("expected error for missing projects dir")
 	}
@@ -314,6 +319,10 @@ func TestProjectValidationErrors(t *testing.T) {
 		{"missing links", "---\ntitle: T\ndescription: D\nstack: [Go]\n---\n", "at least one of repo or demo"},
 		{"bad repo url", "---\ntitle: T\ndescription: D\nstack: [Go]\nrepo: github.com/x/y\n---\n", "absolute http(s)"},
 		{"bad cover", "---\ntitle: T\ndescription: D\nstack: [Go]\nrepo: https://example.com/r\ncover: /abs.png\n---\n", "cover"},
+		{"long category", "---\ntitle: T\ndescription: D\ncategory: \"" + strings.Repeat("c", 61) + "\"\nstack: [Go]\nrepo: https://example.com/r\n---\n", "category longer"},
+		{"multiline category", "---\ntitle: T\ndescription: D\ncategory: \"Line one\\nLine two\"\nstack: [Go]\nrepo: https://example.com/r\n---\n", "single line"},
+		{"long cover alt", "---\ntitle: T\ndescription: D\ncover_alt: \"" + strings.Repeat("a", 201) + "\"\nstack: [Go]\nrepo: https://example.com/r\n---\n", "cover_alt longer"},
+		{"multiline cover alt", "---\ntitle: T\ndescription: D\ncover_alt: \"Line one\\nLine two\"\nstack: [Go]\nrepo: https://example.com/r\n---\n", "single line"},
 		{"h1 body", "---\ntitle: T\ndescription: D\nstack: [Go]\nrepo: https://example.com/r\n---\n# Bad\n", "level-1 headings"},
 		{"unknown field", "---\ntitle: T\ndescription: D\nstack: [Go]\nrepo: https://example.com/r\nfoo: bar\n---\n", "foo"},
 	}

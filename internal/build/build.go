@@ -13,11 +13,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"my-blog/internal/config"
-	"my-blog/internal/content"
-	"my-blog/internal/render"
-	"my-blog/static"
-	"my-blog/templates"
+	"moh4mmad.dev/internal/config"
+	"moh4mmad.dev/internal/content"
+	"moh4mmad.dev/internal/render"
+	"moh4mmad.dev/static"
+	"moh4mmad.dev/templates"
 )
 
 // Options configures a build or validation run.
@@ -469,7 +469,7 @@ func Validate(opts Options) error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.MkdirTemp("", "go-personal-blog-validate-*")
+	tmp, err := os.MkdirTemp("", "moh4mmad-dev-validate-*")
 	if err != nil {
 		return fmt.Errorf("build: create temp directory: %w", err)
 	}

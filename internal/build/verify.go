@@ -16,7 +16,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"my-blog/internal/config"
+	"moh4mmad.dev/internal/config"
 )
 
 // requiredFiles are output artifacts every build must produce.

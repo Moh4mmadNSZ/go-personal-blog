@@ -25,6 +25,13 @@ type Social struct {
 	URL  string `yaml:"url"`
 }
 
+// Focus is a technical-interest entry shown on the home page.
+type Focus struct {
+	Title  string   `yaml:"title"`
+	Detail string   `yaml:"detail"`
+	Tools  []string `yaml:"tools"`
+}
+
 // Site holds all site-level configuration. Identity information lives here so
 // personal details can be customized in one file.
 type Site struct {
@@ -42,9 +49,11 @@ type Site struct {
 	TwitterHandle  string   `yaml:"twitter"`
 	Language       string   `yaml:"language"`
 	Social         []Social `yaml:"social"`
+	Focus          []Focus  `yaml:"focus"`
 	WordsPerMinute int      `yaml:"words_per_minute"`
 	PostsPerPage   int      `yaml:"posts_per_page"`
 	HomePosts      int      `yaml:"home_posts"`
+	HomeProjects   int      `yaml:"home_projects"`
 	ContentDir     string   `yaml:"content_dir"`
 	OutputDir      string   `yaml:"output_dir"`
 
@@ -74,6 +83,7 @@ func defaults() *Site {
 		WordsPerMinute: 200,
 		PostsPerPage:   10,
 		HomePosts:      3,
+		HomeProjects:   4,
 		ContentDir:     "content",
 		OutputDir:      "public",
 	}
@@ -183,6 +193,46 @@ func (s *Site) Validate() error {
 	}
 	if s.HomePosts <= 0 {
 		return fmt.Errorf("config: home_posts must be positive")
+	}
+	if s.HomeProjects <= 0 {
+		return fmt.Errorf("config: home_projects must be positive")
+	}
+	seenFocus := map[string]string{}
+	for i := range s.Focus {
+		s.Focus[i].Title = strings.TrimSpace(s.Focus[i].Title)
+		s.Focus[i].Detail = strings.TrimSpace(s.Focus[i].Detail)
+		if s.Focus[i].Title == "" {
+			return fmt.Errorf("config: focus[%d].title is required", i)
+		}
+		if s.Focus[i].Detail == "" {
+			return fmt.Errorf("config: focus[%d].detail is required", i)
+		}
+		if len(s.Focus[i].Title) > 80 {
+			return fmt.Errorf("config: focus[%d].title is too long", i)
+		}
+		if len(s.Focus[i].Detail) > 300 {
+			return fmt.Errorf("config: focus[%d].detail is too long", i)
+		}
+		key := strings.ToLower(s.Focus[i].Title)
+		if prev, ok := seenFocus[key]; ok {
+			return fmt.Errorf("config: focus title %q is duplicated (%s and %d)", s.Focus[i].Title, prev, i)
+		}
+		seenFocus[key] = s.Focus[i].Title
+		seenTools := map[string]bool{}
+		tools := make([]string, 0, len(s.Focus[i].Tools))
+		for _, tool := range s.Focus[i].Tools {
+			tool = strings.TrimSpace(tool)
+			if tool == "" {
+				return fmt.Errorf("config: focus[%d].tools contains an empty value", i)
+			}
+			lower := strings.ToLower(tool)
+			if seenTools[lower] {
+				continue
+			}
+			seenTools[lower] = true
+			tools = append(tools, tool)
+		}
+		s.Focus[i].Tools = tools
 	}
 	contentDir, err := cleanRelativeDir("content_dir", s.ContentDir)
 	if err != nil {

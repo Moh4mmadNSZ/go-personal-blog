@@ -1,15 +1,18 @@
 ---
 title: "Sarmiz"
-description: "A QR menu and table-ordering product for cafes and restaurants, being built by a three-person Tecso intern team with Go microservices and a React frontend."
+description: "A QR menu and table-ordering product for cafes and restaurants, in progress with a three-person Tecso intern team using Go microservices and a React frontend."
+category: "Product · in progress"
 stack: ["Go", "gRPC", "NATS JetStream", "PostgreSQL", "React", "TypeScript"]
 repo: "https://github.com/Tecso-Dev/sarmiz"
+cover: "assets/projects/sarmiz.webp"
+cover_alt: "Concept preview of Sarmiz showing a Persian phone menu, a live kitchen order screen, a table QR card, and payment options."
 featured: true
 order: 4
 ---
 
 Sarmiz (سرمیز) is a QR menu and table-ordering product for cafes and
-restaurants, built by a three-person Tecso intern team over six weeks as a
-real product rather than a practice exercise.
+restaurants, being built by a three-person Tecso intern team over six weeks as
+a real product rather than a practice exercise.
 
 ## What it is meant to do
 

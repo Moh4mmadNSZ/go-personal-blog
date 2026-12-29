@@ -41,10 +41,12 @@ type Project struct {
 	Slug        string   `yaml:"-"`
 	Title       string   `yaml:"title"`
 	Description string   `yaml:"description"`
+	Category    string   `yaml:"category"`
 	Stack       []string `yaml:"stack"`
 	Repo        string   `yaml:"repo"`
 	Demo        string   `yaml:"demo"`
 	Cover       string   `yaml:"cover"`
+	CoverAlt    string   `yaml:"cover_alt"`
 	Featured    bool     `yaml:"featured"`
 	Sample      bool     `yaml:"sample"`
 	Order       int      `yaml:"order"`
@@ -241,9 +243,11 @@ func (pr *Project) validate() error {
 	}
 	pr.Title = strings.TrimSpace(pr.Title)
 	pr.Description = strings.TrimSpace(pr.Description)
+	pr.Category = strings.TrimSpace(pr.Category)
 	pr.Repo = strings.TrimSpace(pr.Repo)
 	pr.Demo = strings.TrimSpace(pr.Demo)
 	pr.Cover = strings.TrimSpace(pr.Cover)
+	pr.CoverAlt = strings.TrimSpace(pr.CoverAlt)
 	if pr.Title == "" {
 		return check("title is required")
 	}
@@ -252,6 +256,18 @@ func (pr *Project) validate() error {
 	}
 	if pr.Description == "" {
 		return check("description is required")
+	}
+	if utf8.RuneCountInString(pr.Category) > 60 {
+		return check("category longer than 60 characters")
+	}
+	if strings.ContainsAny(pr.Category, "\r\n") {
+		return check("category must be a single line")
+	}
+	if utf8.RuneCountInString(pr.CoverAlt) > 200 {
+		return check("cover_alt longer than 200 characters")
+	}
+	if strings.ContainsAny(pr.CoverAlt, "\r\n") {
+		return check("cover_alt must be a single line")
 	}
 	stack, err := normalizeTags(pr.Stack)
 	if err != nil {
