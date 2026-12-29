@@ -4,7 +4,9 @@
 
 title: "Moh4mmad"
 description: "Portfolio and writing of Moh4mmad, a DevOps engineer and junior backend developer at Tecso-Dev: Go services, dependable infrastructure, and local-first products."
-# Keep the existing repository path until the GitHub repository itself is renamed.
+# Live GitHub Pages base URL for this repository.
+# If the repository is renamed or a custom domain is connected, update this
+# value (or set the BLOG_BASE_URL Actions variable for deployments).
 base_url: "https://moh4mmadnsz.github.io/go-personal-blog/"
 author: "Moh4mmad"
 role: "DevOps Engineer and Junior Backend Developer"
