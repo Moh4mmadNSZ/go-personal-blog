@@ -12,8 +12,8 @@
   <link rel="canonical" href="{{.Canonical}}">
   {{- end}}
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0c0f">
-  <meta name="generator" content="go-personal-blog">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="generator" content="moh4mmad.dev">
   <meta property="og:site_name" content="{{.Site.Title}}">
   <meta property="og:type" content="{{.OGType}}">
   <meta property="og:title" content="{{.Title}}">
@@ -58,14 +58,25 @@
 {{end}}
 
 {{define "header"}}
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="container header-inner">
-    <a class="brand" href="{{.HomeURL}}"{{if eq .Section "home"}} aria-current="page"{{end}}><span class="brand-prompt" aria-hidden="true">~/</span><span class="brand-name">{{.Site.Title}}</span></a>
-    <nav class="site-nav" aria-label="Primary">
+    <a class="brand" href="{{.HomeURL}}"{{if eq .Section "home"}} aria-current="page"{{end}}>
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">moh4mmad<span class="brand-dot" aria-hidden="true">.</span>dev</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" hidden>
+      <span class="nav-toggle-text">Menu</span>
+      <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+    <nav class="site-nav" id="site-menu" aria-label="Primary">
       <ul>
-        <li><a href="{{.BlogURL}}"{{if eq .Section "blog"}} aria-current="{{if .SectionExact}}page{{else}}true{{end}}"{{end}}>Blog</a></li>
+        <li><a href="{{.HomeURL}}"{{if eq .Section "home"}} aria-current="page"{{end}}>Home</a></li>
         <li><a href="{{.ProjectsURL}}"{{if eq .Section "projects"}} aria-current="page"{{end}}>Projects</a></li>
+        <li><a href="{{.BlogURL}}"{{if eq .Section "blog"}} aria-current="{{if .SectionExact}}page{{else}}true{{end}}"{{end}}>Blog</a></li>
         <li><a href="{{.AboutURL}}"{{if eq .Section "about"}} aria-current="page"{{end}}>About</a></li>
+        {{- if .GitHubURL}}
+        <li><a class="nav-external" href="{{.GitHubURL}}" rel="me noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+        {{- end}}
       </ul>
     </nav>
   </div>
@@ -74,20 +85,48 @@
 
 {{define "footer"}}
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <p class="footer-brand"><span class="brand-prompt" aria-hidden="true">~/</span>{{.Site.Title}} <span class="footer-sep" aria-hidden="true">·</span> © {{.Year}} {{.Site.Author}}</p>
-    <ul class="footer-links">
-      {{- range .Site.Social}}
-      <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
-      {{- end}}
-      {{- if .Site.Email}}
-      <li><a href="mailto:{{.Site.Email}}">Email</a></li>
-      {{- end}}
-      {{- if .Site.RepoURL}}
-      <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Source</a></li>
-      {{- end}}
-      <li><a href="{{.RSSURL}}">RSS</a></li>
-    </ul>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-lead">
+        <p class="eyebrow">Open channel</p>
+        {{- if .Site.Email}}
+        <p class="footer-cta"><a href="mailto:{{.Site.Email}}">{{.Site.Email}}</a></p>
+        {{- else}}
+        <p class="footer-cta">{{.Site.Tagline}}</p>
+        {{- end}}
+        <p class="footer-note">Backend systems, dependable delivery, and software built to be understood.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="footer-heading">Navigate</p>
+          <ul class="footer-links">
+            <li><a href="{{.HomeURL}}">Home</a></li>
+            <li><a href="{{.ProjectsURL}}">Projects</a></li>
+            <li><a href="{{.BlogURL}}">Blog</a></li>
+            <li><a href="{{.AboutURL}}">About</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <p class="footer-heading">Elsewhere</p>
+          <ul class="footer-links">
+            {{- range .Site.Social}}
+            <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
+            {{- end}}
+            {{- if .Site.Email}}
+            <li><a href="mailto:{{.Site.Email}}">Email</a></li>
+            {{- end}}
+            {{- if .Site.RepoURL}}
+            <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Site source</a></li>
+            {{- end}}
+            <li><a href="{{.RSSURL}}">RSS</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-brand">© {{.Year}} {{.Site.Author}} <span class="footer-sep" aria-hidden="true">·</span> moh4mmad.dev</p>
+      <p class="footer-meta">Built with Go <span aria-hidden="true">·</span> No trackers <span aria-hidden="true">·</span> Static by design</p>
+    </div>
   </div>
 </footer>
 {{end}}

@@ -4,9 +4,9 @@
 {{template "header" .Common}}
 <main id="main" tabindex="-1">
   <div class="container">
-    <header class="page-header">
+    <header class="page-header blog-header">
       <p class="eyebrow">Archive</p>
-      <h1 class="page-title">Blog</h1>
+      <h1 class="page-title">Blog<span class="accent-dot" aria-hidden="true">.</span></h1>
       <p class="page-lead">{{.Site.BlogIntro}}</p>
     </header>
 
@@ -14,7 +14,7 @@
     <div class="tag-cloud" role="group" aria-label="Tags used across all articles">
       <span class="tag-cloud-label" aria-hidden="true">Tags</span>
       {{- range .Tags}}
-      <span class="tag">{{.Name}}<span class="tag-count"><span aria-hidden="true">· {{.Count}}</span><span class="sr-only"> ({{.Count}} articles)</span></span></span>
+      <span class="tag">{{.Name}}<span class="tag-count"><span aria-hidden="true"> · {{.Count}}</span><span class="sr-only"> ({{.Count}} articles)</span></span></span>
       {{- end}}
     </div>
     {{- end}}
@@ -22,19 +22,21 @@
     {{- if .Posts}}
     <ol class="post-list">
       {{- range .Posts}}
-      <li class="post-row">
-        <time class="post-row-date" datetime="{{.DateISO}}">{{.DateDisplay}}</time>
+      <li class="post-row" data-reveal>
+        <div class="post-row-meta-col">
+          <time class="post-row-date" datetime="{{.DateISO}}">{{.DateDisplay}}</time>
+          <span class="post-row-read">{{.ReadingMinutes}} min read</span>
+        </div>
         <div class="post-row-body">
-          <h2 class="post-row-title"><a href="{{.URL}}">{{.Title}}</a></h2>
+          <h2 class="post-row-title"><a href="{{.URL}}">{{.Title}}<span class="link-arrow" aria-hidden="true">→</span></a></h2>
           <p class="post-row-desc">{{.Description}}</p>
+          {{- if .Tags}}
           <p class="post-row-meta">
-            <span>{{.ReadingMinutes}} min read</span>
-            {{- if .Tags}}
             <span class="tag-list" role="list" aria-label="Tags">
               {{- range .Tags}}<span class="tag" role="listitem">{{.}}</span>{{end}}
             </span>
-            {{- end}}
           </p>
+          {{- end}}
         </div>
       </li>
       {{- end}}

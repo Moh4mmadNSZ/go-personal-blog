@@ -805,6 +805,45 @@ func TestOutputDirOverrideAndGuards(t *testing.T) {
 	}
 }
 
+func TestHomeEditorialSectionsAndProjectMetadata(t *testing.T) {
+	root := newFixture(t)
+	public := filepath.Join(root, "public")
+	writeFile(t, root, "site.yml", strings.Replace(testConfigYAML, "home_posts: 1",
+		"home_posts: 1\nhome_projects: 2\nfocus:\n  - title: \"Backend services\"\n    detail: \"Go services with clear boundaries.\"\n    tools: [\"Go\", \"PostgreSQL\"]\n", 1))
+	writeFile(t, root, "content/projects/real.md", strings.Replace(realProject, "order: 1",
+		"category: \"Backend\"\ncover: \"assets/og-default.png\"\ncover_alt: \"Custom preview alt text.\"\norder: 1", 1))
+	if _, err := Run(Options{Root: root}); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	home := readOut(t, public, "index.html")
+	for _, want := range []string{
+		`alt="Portrait of Moh4mmad at a laptop, lit by screen glow in a dark server room."`,
+		`portrait-hero-480.webp`,
+		`portrait-hero.jpg`,
+		`href="https://github.com/example" rel="me noopener noreferrer"`,
+		`Backend services`,
+		`Go services with clear boundaries.`,
+		`<li>PostgreSQL</li>`,
+		`Custom preview alt text.`,
+		`Concept preview`,
+		`href="mailto:tester@example.com"`,
+	} {
+		if !strings.Contains(home, want) {
+			t.Errorf("home missing %q", want)
+		}
+	}
+	projects := readOut(t, public, "projects/index.html")
+	for _, want := range []string{
+		`<span class="project-category">Backend</span>`,
+		`alt="Custom preview alt text."`,
+		`Concept preview <span aria-hidden="true">·</span> an original illustration of the product interface, not a screenshot.`,
+	} {
+		if !strings.Contains(projects, want) {
+			t.Errorf("projects page missing %q", want)
+		}
+	}
+}
+
 func TestCoverHandling(t *testing.T) {
 	root := newFixture(t)
 	public := filepath.Join(root, "public")
@@ -826,8 +865,8 @@ func TestCoverHandling(t *testing.T) {
 		}
 	}
 	projects := readOut(t, public, "projects/index.html")
-	if !strings.Contains(projects, `<img class="project-cover" src="/blog/assets/og-default.png" alt="" loading="lazy" decoding="async">`) {
-		t.Error("project cover should resolve through the base path")
+	if !strings.Contains(projects, `<img class="project-cover" src="/blog/assets/og-default.png" alt="Preview image for Real Project" loading="lazy" decoding="async" width="1440" height="900">`) {
+		t.Error("project cover should resolve through the base path and carry descriptive alt text")
 	}
 	// A cover value that tries to traverse is rejected at content validation.
 	writeFile(t, root, "content/projects/bad.md", "---\ntitle: \"Bad Cover\"\ndescription: \"Bad cover path.\"\nstack: [Go]\nrepo: https://example.com/bad\ncover: \"../secret.png\"\n---\nBody.\n")

@@ -4,59 +4,145 @@
 {{template "header" .Common}}
 <main id="main" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="container hero-inner">
-      <p class="eyebrow">{{.Site.Role}}</p>
-      <h1 class="hero-title" id="hero-title"><span class="brand-prompt" aria-hidden="true">~/</span>{{.Site.Author}}</h1>
-      <p class="hero-role">{{.Site.Tagline}}</p>
-      <p class="hero-lead">{{.Site.Intro}}</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="{{.BlogURL}}">Read the blog</a>
-        <a class="btn btn-secondary" href="{{.ProjectsURL}}">See projects</a>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="status-dot" aria-hidden="true"></span>{{.Site.Role}}</p>
+        <h1 class="hero-title" id="hero-title">{{.Site.Author}}<span class="accent-dot" aria-hidden="true">.</span></h1>
+        <p class="hero-tagline">{{.Site.Tagline}}</p>
+        <p class="hero-lead">{{.Site.Intro}}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{{.ProjectsURL}}">View projects <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="{{.BlogURL}}">Read the blog</a>
+        </div>
+        <dl class="hero-facts">
+          <div class="hero-fact">
+            <dt>Focus</dt>
+            <dd>Backend · DevOps · Local-first</dd>
+          </div>
+          {{- if .Site.Organization}}
+          <div class="hero-fact">
+            <dt>At</dt>
+            <dd>{{.Site.Organization}}</dd>
+          </div>
+          {{- end}}
+          {{- if .GitHubURL}}
+          <div class="hero-fact">
+            <dt>Code</dt>
+            <dd><a href="{{.GitHubURL}}" rel="me noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></dd>
+          </div>
+          {{- end}}
+        </dl>
       </div>
-      {{- if or .Site.Social .Site.Email .Site.RepoURL}}
-      <ul class="hero-links" aria-label="Profiles and contact">
-        {{- $sep := false}}
-        {{- range .Site.Social}}
-        {{- if $sep}}<li class="sep" aria-hidden="true">/</li>{{end}}
-        <li><a href="{{.URL}}" rel="me noopener noreferrer">{{.Name}}</a></li>
-        {{- $sep = true}}
+      <figure class="hero-portrait">
+        <div class="portrait-frame">
+          <picture>
+            <source type="image/webp" srcset="{{.HeroPhotoSrcset}}" sizes="(min-width: 960px) 34vw, 92vw">
+            <img src="{{.HeroPhotoSrc}}" width="720" height="900" alt="Portrait of Moh4mmad at a laptop, lit by screen glow in a dark server room." fetchpriority="high" decoding="async">
+          </picture>
+        </div>
+        <figcaption><span class="mono">Portrait</span> Moh4mmad · DevOps &amp; backend</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section projects-section" aria-labelledby="projects-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2 class="section-title" id="projects-title">Projects with a paper trail<span class="accent-dot" aria-hidden="true">.</span></h2>
+        </div>
+        <a class="section-link" href="{{.ProjectsURL}}">All projects <span aria-hidden="true">→</span></a>
+      </div>
+      {{- if .Projects}}
+      <ol class="home-projects">
+        {{- range .Projects}}
+        <li class="home-project" data-reveal>
+          <article class="project-card" aria-labelledby="home-project-{{.Anchor}}">
+            {{- if .CoverURL}}
+            <div class="project-card-media">
+              <img class="project-card-cover" src="{{.CoverURL}}" alt="{{.CoverAlt}}" loading="lazy" decoding="async" width="1440" height="900">
+              <span class="project-card-badge">Concept preview</span>
+            </div>
+            {{- end}}
+            <div class="project-card-body">
+              <p class="project-card-meta">
+                <span class="project-card-num">{{.Number}}</span>
+                {{- if .Category}}<span class="sep" aria-hidden="true">/</span><span>{{.Category}}</span>{{end}}
+                {{- if .Sample}} <span class="badge badge-sample">Sample</span>{{end}}
+              </p>
+              <h3 class="project-card-title" id="home-project-{{.Anchor}}"><a href="{{.URL}}">{{.Title}} <span class="link-arrow" aria-hidden="true">↗</span></a></h3>
+              <p class="project-card-desc">{{.Description}}</p>
+              <p class="project-card-stack">{{.StackText}}</p>
+            </div>
+          </article>
+        </li>
         {{- end}}
-        {{- if .Site.Email}}
-        {{- if $sep}}<li class="sep" aria-hidden="true">/</li>{{end}}
-        <li><a href="mailto:{{.Site.Email}}">Email</a></li>
-        {{- $sep = true}}
-        {{- end}}
-        {{- if .Site.RepoURL}}
-        {{- if $sep}}<li class="sep" aria-hidden="true">/</li>{{end}}
-        <li><a href="{{.Site.RepoURL}}" rel="noopener noreferrer">Site source</a></li>
-        {{- end}}
-      </ul>
+      </ol>
+      {{- else}}
+      <div class="empty-state">
+        <p>No projects have been added yet.</p>
+      </div>
       {{- end}}
     </div>
   </section>
 
-  <section class="section" aria-labelledby="recent-title">
+  {{- if .Site.Focus}}
+  <section class="section focus-section" aria-labelledby="focus-title">
     <div class="container">
-      <div class="section-head">
-        <h2 class="section-title" id="recent-title"><span class="section-index" aria-hidden="true">01</span> Recent writing</h2>
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow">Technical focus</p>
+          <h2 class="section-title" id="focus-title">What I work on<span class="accent-dot" aria-hidden="true">.</span></h2>
+        </div>
+      </div>
+      <ol class="focus-list">
+        {{- range .Site.Focus}}
+        <li class="focus-row" data-reveal>
+          <span class="focus-index" aria-hidden="true"></span>
+          <div class="focus-main">
+            <h3 class="focus-title">{{.Title}}</h3>
+            <p class="focus-detail">{{.Detail}}</p>
+            {{- if .Tools}}
+            <ul class="focus-tools" aria-label="Tools and practices">
+              {{- range .Tools}}<li>{{.}}</li>{{end}}
+            </ul>
+            {{- end}}
+          </div>
+        </li>
+        {{- end}}
+      </ol>
+    </div>
+  </section>
+  {{- end}}
+
+  <section class="section writing-section" aria-labelledby="recent-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow">Notebook</p>
+          <h2 class="section-title" id="recent-title">Recent writing<span class="accent-dot" aria-hidden="true">.</span></h2>
+        </div>
         <a class="section-link" href="{{.BlogURL}}">All articles <span aria-hidden="true">→</span></a>
       </div>
       {{- if .RecentPosts}}
-      <ol class="post-list">
+      <ol class="post-list post-list-home">
         {{- range .RecentPosts}}
-        <li class="post-row">
-          <time class="post-row-date" datetime="{{.DateISO}}">{{.DateDisplay}}</time>
+        <li class="post-row" data-reveal>
+          <div class="post-row-meta-col">
+            <time class="post-row-date" datetime="{{.DateISO}}">{{.DateDisplay}}</time>
+            <span class="post-row-read">{{.ReadingMinutes}} min read</span>
+          </div>
           <div class="post-row-body">
-            <h3 class="post-row-title"><a href="{{.URL}}">{{.Title}}</a></h3>
+            <h3 class="post-row-title"><a href="{{.URL}}">{{.Title}}<span class="link-arrow" aria-hidden="true">→</span></a></h3>
             <p class="post-row-desc">{{.Description}}</p>
+            {{- if .Tags}}
             <p class="post-row-meta">
-              <span>{{.ReadingMinutes}} min read</span>
-              {{- if .Tags}}
               <span class="tag-list" role="list" aria-label="Tags">
                 {{- range .Tags}}<span class="tag" role="listitem">{{.}}</span>{{end}}
               </span>
-              {{- end}}
             </p>
+            {{- end}}
           </div>
         </li>
         {{- end}}
@@ -70,33 +156,22 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="projects-title">
+  <section class="section contact-section" aria-labelledby="contact-title">
     <div class="container">
-      <div class="section-head">
-        <h2 class="section-title" id="projects-title"><span class="section-index" aria-hidden="true">02</span> Selected projects</h2>
-        <a class="section-link" href="{{.ProjectsURL}}">All projects <span aria-hidden="true">→</span></a>
+      <div class="contact-panel" data-reveal>
+        <p class="eyebrow">Contact</p>
+        <h2 class="contact-title" id="contact-title">Have a system to build or a problem worth untangling<span class="accent-dot" aria-hidden="true">.</span></h2>
+        <p class="contact-lead">I'm open to conversations about backend engineering, DevOps, and local-first tools. The fastest way to reach me is email.</p>
+        <div class="contact-actions">
+          {{- if .Site.Email}}
+          <a class="btn btn-primary" href="mailto:{{.Site.Email}}">Email me <span aria-hidden="true">→</span></a>
+          {{- end}}
+          {{- if .GitHubURL}}
+          <a class="btn btn-ghost" href="{{.GitHubURL}}" rel="me noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          {{- end}}
+          <a class="contact-link" href="{{.AboutURL}}">More about me</a>
+        </div>
       </div>
-      {{- if .Projects}}
-      <ol class="project-preview-list">
-        {{- range .Projects}}
-        <li class="project-preview">
-          <span class="project-preview-index" aria-hidden="true">{{.Number}}</span>
-          <div>
-            <h3 class="project-preview-title">
-              <a href="{{.URL}}">{{.Title}}</a>
-              {{- if .Sample}} <span class="badge badge-sample">Sample</span>{{end}}
-            </h3>
-            <p class="project-preview-desc">{{.Description}}</p>
-          </div>
-          <span class="project-preview-stack">{{.StackText}}</span>
-        </li>
-        {{- end}}
-      </ol>
-      {{- else}}
-      <div class="empty-state">
-        <p>No projects have been added yet.</p>
-      </div>
-      {{- end}}
     </div>
   </section>
 </main>
