@@ -13,7 +13,7 @@ content/
   projects/<file>.md    # portfolio entries
   pages/about.md        # About page metadata and body
 site.yml                # site identity, links, and build settings
-static/assets/         # CSS, JS, icons, social card (copied to /assets/)
+static/assets/         # CSS, JS, icons, social card, portraits, project previews
 ```
 
 - Posts and projects are loaded from every `*.md` file directly inside their
@@ -103,11 +103,13 @@ to publish).
 | --- | --- | --- |
 | `title` | Yes | Non-empty, at most 120 characters. |
 | `description` | Yes | Short summary shown in the card/heading area and meta description. |
+| `category` | No | Short label (at most 60 characters, single line) shown beside the project number on Home and Projects, e.g. `Backend + web`. |
 | `stack` | Yes | Non-empty list of technologies; rendered as tags. |
 | `repo` | One of `repo` / `demo` | Absolute `http(s)` URL. |
 | `demo` | One of `repo` / `demo` | Absolute `http(s)` URL. |
-| `cover` | No | Same rules as post covers. Displayed as a decorative image (empty `alt`). |
-| `featured` | No | Boolean. Featured projects are preferred in the Home page project preview. |
+| `cover` | No | Same path/URL rules as post covers. Displayed on the Home project mosaic and at the top of the Projects entry. |
+| `cover_alt` | No | Alt text for the project cover, at most 200 characters and single line. Defaults to `Preview image for <title>` when omitted, so every cover has descriptive alt text. |
+| `featured` | No | Boolean. Featured projects are preferred in the Home page mosaic; non-featured entries fill any remaining slots up to `home_projects`. |
 | `sample` | No | Boolean. Marks a template placeholder: the card gets a visible **Sample** badge and the Projects page shows a notice. Use it for every example entry. |
 | `order` | No | Integer; projects sort by `order` ascending, then `title` ascending. Default `0`. |
 
@@ -170,6 +172,8 @@ documents are rejected.
 | `words_per_minute` | `200` | Reading-speed assumption. Must be positive. |
 | `posts_per_page` | `10` | Articles per Blog index page. Must be positive. |
 | `home_posts` | `3` | Number of recent articles shown on the Home page. Must be positive. |
+| `home_projects` | `4` | Number of project cards shown on the Home page mosaic. Must be positive; extra projects remain listed on `/projects/`. |
+| `focus` | empty | Technical Focus list shown on the Home page. Each entry needs a non-empty `title` (≤80 characters) and `detail` (≤300 characters), with optional `tools` list (trimmed, de-duplicated, non-empty strings). Titles must be unique. |
 | `content_dir` | `content` | Relative directory containing `posts/`, `projects/`, `pages/`. |
 | `output_dir` | `public` | Relative output directory. Must stay inside the project root and not collide with reserved project paths (see below). |
 
@@ -270,8 +274,9 @@ the next build.
 1. Create `content/projects/acme-cli.md` (the filename determines the anchor
    `project-acme-cli` and heading prefix).
 2. Add `title`, `description`, `stack`, and at least one of `repo` / `demo`.
-3. Use `featured: true` and/or `order` to control placement. Omit `sample`
-   (or set `sample: false`) for real work.
+3. Optionally add `category`, `cover: "assets/projects/<file>.webp"`, and
+   descriptive `cover_alt`. Use `featured: true` and/or `order` to control
+   placement. Omit `sample` (or set `sample: false`) for real work.
 4. For in-body heading links, remember the `project-acme-cli--` ID prefix.
 5. Keep `sample` unset (or `sample: false`); remove `sample: true` when
    replacing a placeholder with real work.
@@ -285,12 +290,37 @@ the next build.
 
 ### Covers and assets
 
-Site images (icons, stylesheets, accent images, covers) live under
-`static/`. Files there are copied to `/assets/` in the output; reference them
-in frontmatter as `assets/<path>`, for example a file at
-`static/assets/images/cover.png` is referenced as `assets/images/cover.png`.
-Covers should be roughly 1200×630 for social sharing; the default social card
-is `static/assets/og-default.png` (served as `/assets/og-default.png`).
+Site images (icons, stylesheets, covers, portraits, project previews) live
+under `static/`. Files there are copied to `/assets/` in the output; reference
+them in frontmatter as `assets/<path>`, for example a file at
+`static/assets/projects/minibank.webp` is referenced as
+`assets/projects/minibank.webp`.
+
+- **Social card**: `static/assets/og-default.png` is 1200×630 and is used as
+  the default Open Graph/Twitter image when a post has no cover.
+- **Project covers**: `static/assets/projects/*.webp` are 1440×900 original
+  concept-preview illustrations of each product's interface. They are labelled
+  "Concept preview" on the Home mosaic and "an original illustration of the
+  product interface, not a screenshot" on the Projects page. Keep that label
+  accurate if you replace one; if you add a real screenshot, consider updating
+  the caption copy in `templates/projects.html` and the badge in
+  `templates/home.html`.
+- **Portraits**: the Home hero uses
+  `static/assets/photos/portrait-hero-{480,720,1040}.webp` with
+  `portrait-hero.jpg` fallback; About uses
+  `static/assets/photos/portrait-about-{400,640,880}.webp` with
+  `portrait-about.jpg` fallback. They are `<picture>` elements with
+  `srcset`/`sizes`, explicit width/height, and meaningful alt text in
+  `templates/home.html` and `templates/about.html`.
+- **Swapping the portraits**: replace the files above while keeping the same
+  aspect ratio (4:5) and similar widths, or run your own image pipeline and
+  update the filenames in the `HeroPhotoSrc*` / `AboutPhotoSrc*` helpers in
+  `internal/build/views.go`. Update the alt text in the templates to describe
+  the new photo. The current portraits are the owner-supplied personal images
+  (preserved unedited apart from resizing/format conversion and the About
+  photo's black-and-white presentation); no generated replacement is used.
+- The About structured data references `portrait-about-640.webp`, so keep that
+  file present when swapping the About portrait.
 
 ## Previewing locally
 
@@ -330,6 +360,9 @@ messages and fixes:
 | `body is empty` | Add Markdown content after the frontmatter. |
 | `body must not contain level-1 headings; start at ## ...` | Replace `# Heading` / `===` with `## Heading`. |
 | `cover "..." does not exist in static/` | Local cover paths must point to an existing file under `static/` (reference it as `assets/...`). |
+| `category longer than 60 characters` / `cover_alt longer than 200 characters` | Shorten the project `category` or `cover_alt`; `cover_alt` must also be a single line. |
+| `config: focus[0].title is required` / `detail is required` | Give every `focus` entry both a `title` and a `detail` in `site.yml`. |
+| `config: focus title "..." is duplicated` | Use unique titles in the `focus` list. |
 | `at least one of repo or demo is required` | Add an absolute `http(s)` URL for `repo` and/or `demo`. |
 | `stack must list at least one technology` | Add at least one item to `stack`. |
 | `filename must produce a non-empty URL slug` | Rename a project file to contain letters/digits. |

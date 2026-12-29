@@ -1,19 +1,21 @@
-# go-personal-blog
+# moh4mmad.dev
 
-Personal developer blog and portfolio of **Moh4mmad** — built as a small,
+Personal developer portfolio and blog of **Moh4mmad**, built as a small,
 purpose-written Go static site generator. Articles, projects, and the About
 page are Markdown files in Git; `blog build` turns them into a complete static
 site in `public/`. There is no database, no admin panel, no authentication, no
-runtime server, and no third-party script or analytics.
+runtime server, and no third-party script, remote font, or analytics request.
 
-Live site: <https://moh4mmadnsz.github.io/go-personal-blog/>
+Public site (current repository path until the GitHub repository is renamed):
+<https://moh4mmadnsz.github.io/go-personal-blog/>
 
 ## What is included
 
-- **Pages** — Home, paginated Blog index (newest first, tag cloud, empty
-  state), Article pages (table of contents, syntax highlighting, copy-code
-  buttons, reading time, metadata, newer/older navigation), Projects, About,
-  and a custom 404 page.
+- **Pages** — an editorial Home page with a portrait-led hero, selected
+  project mosaic, technical focus, recent writing, and contact panel; a
+  paginated Blog index; article pages with table of contents, syntax
+  highlighting, copy-code buttons, and reading progress; a Projects case-study
+  page; About with a second portrait; and a custom 404 page.
 - **Content pipeline** — strict YAML frontmatter validation, duplicate-slug
   detection across published posts and drafts, draft exclusion from every
   public artifact, reading-time estimates, and explicit failure on malformed
@@ -23,19 +25,25 @@ Live site: <https://moh4mmadnsz.github.io/go-personal-blog/>
   as text); unsafe URL schemes are dropped; external links get
   `rel="noopener noreferrer"`.
 - **SEO and feeds** — unique titles and descriptions, canonical URLs,
-  Open Graph and Twitter card metadata, `BlogPosting` and related JSON-LD,
-  RSS 2.0, `sitemap.xml`, and `robots.txt`.
-- **Accessibility** — semantic landmarks, a skip link, visible keyboard focus,
-  reduced-motion support, accessible copy-code status announcements, a
-  keyboard-scrollable table wrapper, and WCAG AA contrast in a dark theme.
-- **Performance** — pre-rendered HTML, system font stack, one small
-  stylesheet, generated syntax-highlighting CSS, and about 3 KB of
-  progressive-enhancement JavaScript.
+  Open Graph and Twitter card metadata, a generated social card, `BlogPosting`
+  and related JSON-LD, RSS 2.0, `sitemap.xml`, and `robots.txt`.
+- **Accessibility** — semantic landmarks, visible keyboard focus, a skip link,
+  a mobile navigation toggle that stays hidden without JavaScript,
+  reduced-motion support, accessible copy-code announcements, responsive
+  images with meaningful alt text, and WCAG AA contrast in a dark theme.
+- **Performance** — pre-rendered HTML, local font stacks with no remote
+  requests, one hand-written stylesheet, generated syntax-highlighting CSS,
+  small progressive-enhancement JavaScript (about 6 KB), WebP portraits and
+  project concept previews with fallbacks.
 - **Verification gate** — every build renders into a temporary directory and
   runs a verifier over the generated HTML, feeds, links, fragments, metadata,
   JSON-LD, and draft exclusion before atomically replacing `public/`.
 - **CI/CD** — read-only checks on pushes and pull requests, plus a
   least-privilege GitHub Pages deployment workflow using pinned Actions.
+- **Project showcase** — MiniBank (with an explicit demo-mode link), FindIt,
+  UniFlow, Sarmiz (in progress), and snaplink. Each has an original concept
+  preview illustration labelled as such, not a screenshot. The generator's own
+  repository is no longer listed as a portfolio project.
 
 ## Requirements
 
@@ -94,15 +102,27 @@ never lists directories. It is for local preview only and is not deployed.
 
 Site-wide settings live in [`site.yml`](site.yml): title, description,
 `base_url`, author, role, tagline, intro copy, email, organization, repository
-URL, optional Twitter handle, language, social links, reading speed,
-pagination, home-page post count, content directory, and output directory.
-Unknown keys are rejected. See [`docs/authoring.md`](docs/authoring.md) for
-every field and default.
+URL, optional Twitter handle, language, social links, the Technical Focus
+list (`focus`), reading speed, pagination, home-page post and project counts,
+content directory, and output directory. Unknown keys are rejected. See
+[`docs/authoring.md`](docs/authoring.md) for every field and default.
 
-The default `base_url` is `https://moh4mmadnsz.github.io/go-personal-blog/`.
-Change it in `site.yml` when using a custom domain or when the repository is
-renamed; the base path is automatically applied to every internal link and
-asset URL.
+The site is branded **moh4mmad.dev**. `base_url` intentionally remains
+`https://moh4mmadnsz.github.io/go-personal-blog/` until the GitHub repository
+is actually renamed or a custom domain is connected; every internal link,
+asset URL, canonical, and feed URL follows that setting. The Go module is
+already `moh4mmad.dev`.
+
+### Renaming the GitHub repository or connecting `moh4mmad.dev`
+
+1. Rename the repository on GitHub (for example to `moh4mmad.dev`), or add the
+   custom domain in **Settings → Pages**.
+2. Update `base_url` and `repo_url` in `site.yml` to the new public URL, or set
+   the **`BLOG_BASE_URL`** repository variable in GitHub Actions so deployments
+   override `base_url` without another commit.
+3. If using a custom domain, configure DNS as GitHub Pages documents and set
+   the custom domain in **Settings → Pages**.
+4. Re-run `go run ./cmd/blog validate` and the deploy workflow.
 
 ## Writing content
 
@@ -111,6 +131,9 @@ content/
   posts/<file>.md       # articles (draft: true keeps one out of the published site)
   projects/<file>.md    # portfolio entries (sample: true marks template examples)
   pages/about.md        # About page metadata and body
+static/assets/
+  photos/               # optimized hero and About portraits (WebP srcsets + JPG fallback)
+  projects/             # original project concept previews (WebP)
 ```
 
 Articles and projects need YAML frontmatter; mistakes fail validation with a
@@ -194,9 +217,9 @@ honour the generated `_headers` file, which GitHub Pages ignores:
   depth on those hosts.
 - `robots.txt` is generated at the site base. Crawlers only read `robots.txt`
   at the origin root, so for a project-subpath site such as
-  `https://<user>.github.io/go-personal-blog/` submit `sitemap.xml` in Google
-  Search Console if you rely on crawler discovery. Root-domain custom domains
-  and user sites are unaffected.
+  `https://<user>.github.io/<repo>/` submit `sitemap.xml` in Google Search
+  Console if you rely on crawler discovery. Root-domain custom domains and
+  user sites are unaffected.
 
 ## Project structure
 
@@ -207,7 +230,7 @@ internal/content/     frontmatter parsing, validation, slugs, drafts, reading ti
 internal/render/      safe Markdown rendering, Chroma highlighting, TOC, headings
 internal/build/       page views, templates, feeds, verification, preview server
 templates/            embedded html/template pages and partials
-static/assets/        CSS, small vanilla JS, icons, default social card
+static/assets/        CSS, small vanilla JS, icons, social card, portraits, project previews
 content/              posts, projects, and the About page (Markdown)
 site.yml              site configuration and identity
 docs/                 architecture and authoring guides
@@ -219,8 +242,8 @@ public/               generated output (git-ignored)
 
 [`docs/architecture.md`](docs/architecture.md) records the original repository
 audit, the options considered, why this project is a build-time Go static site
-generator rather than a running server, and the security, SEO, accessibility,
-and verification design.
+generator rather than a running server, the security, SEO, accessibility, and
+verification design, and notes on the editorial redesign.
 
 ## Known limitations
 

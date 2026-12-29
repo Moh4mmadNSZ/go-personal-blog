@@ -121,7 +121,7 @@ site.yml + content/**/*.md + static/** + templates/** (embedded in binary)
 | `internal/render` | Render Markdown to safe HTML: raw HTML omitted (escaped placeholders), dangerous URLs dropped, heading IDs + anchor links, TOC (h2–h4), class-based Chroma highlighting with copy-button markup, table scroll wrapper, external-link `rel`, root-relative link rewriting for subpath hosting, optional heading-ID prefix for multi-body pages. |
 | `internal/build` | Build the in-memory site model, render every page with `html/template`, write feeds and metadata, copy assets, generate Chroma CSS, verify the generated tree, publish atomically, and serve the local preview. |
 | `templates/` | Embedded semantic `html/template` pages (`home`, `blog`, `article`, `projects`, `about`, `notfound`) using shared head/skip-link/header/footer partials. |
-| `static/assets/` | Embedded CSS, small vanilla JS, SVG/PNG icons, and the default social card. Copied to `/assets/` in output. |
+| `static/assets/` | Embedded CSS, small vanilla JS, SVG/PNG icons, default social card, responsive portrait sets under `photos/`, and original project concept previews under `projects/`. Copied to `/assets/` in output. |
 | `content/` | Source of truth for posts, projects, and the About page. |
 
 ## Content model
@@ -163,8 +163,11 @@ Frontmatter (strict YAML; unknown keys fail the build):
 
 - Required: `title` (≤120 runes), `description`, `stack` (non-empty list), and
   at least one of `repo` or `demo` (absolute `http(s)` URLs).
-- Optional: `featured` (preferred in the Home page project preview), `order`
-  (ascending, then title), `cover` (absolute URL or site asset path), `sample`
+- Optional: `category` (≤60 characters, single line label shown beside the
+  project number), `featured` (preferred in the Home page project mosaic;
+  non-featured entries fill leftover slots), `order` (ascending, then title),
+  `cover` (absolute URL or site asset path), `cover_alt` (≤200 characters,
+  single line alt text; defaults to `Preview image for <title>`), `sample`
   (marks example entries visibly as examples and triggers a notice on the
   Projects page).
 - The project slug and page anchor come from the filename (`real.md` →
@@ -254,8 +257,11 @@ nothing is published.
   `target="_blank"` or any `target` attribute.
 - Images render with `loading="lazy" decoding="async"` and the alt text from
   Markdown (`![alt](src)`); the verifier rejects any generated `<img>` without
-  an `alt` attribute. Cover images written through frontmatter are marked
-  decorative (`alt=""`) because the title/description text is adjacent.
+  an `alt` attribute. Article hero covers use `alt=""` because the title and
+  description sit adjacent. Project covers use `cover_alt` (or a generated
+  `Preview image for <title>` fallback), and the portrait `<picture>` elements
+  use owner-supplied descriptive alt text. Project concept illustrations carry
+  a visible "Concept preview" label, not just alt text.
 - Every Markdown heading receives a stable ID from Goldmark's auto-heading-ID
   parser plus a focusable `#` anchor link with an accessible label. The TOC is
   collected from the same AST/IDs (h2–h4) and is displayed on articles with at
@@ -277,14 +283,25 @@ nothing is published.
 
 ## Accessibility and progressive enhancement
 
-- Dark theme with WCAG AA text contrast; system font stack with no remote
-  fonts. Focus-visible outlines are preserved and the skip link appears
-  immediately on keyboard focus (no transition delay). `prefers-reduced-motion`
-  disables animations, smooth scrolling, and transitions.
+- Dark theme using deep ink and a warm off-white with a single coral accent
+  (`#ff7a4d`); WCAG AA text contrast; local font stacks (Inter, JetBrains
+  Mono, Vazirmatn, system fallbacks) with no remote font requests.
+  Focus-visible outlines are preserved and the skip link appears immediately
+  on keyboard focus (no transition delay). `prefers-reduced-motion` disables
+  animations, smooth scrolling, transitions, and scroll reveals.
 - Semantic landmarks: one `<header>`, one `<main id="main" tabindex="-1">`, one
   `<footer>`, labelled navigation (`Primary`, `Breadcrumb`, `Table of
   contents`, `More articles`, `Blog pages`), and a single `<h1>` per page.
-- Article pages include a native `<progress class="reading-progress">` inside
+- The header navigation is a horizontal menu on desktop. The menu button ships
+  `hidden`; `app.js` adds a root `js` class, unhides it, and toggles an
+  accessible `aria-expanded`/`aria-controls` mobile panel (closing on link
+  click, Escape, or resize to desktop). Without JavaScript the navigation
+  wraps visibly instead of hiding.
+- Portrait images use responsive `<picture>`/`srcset`/`sizes` with WebP
+  candidates and JPG fallbacks, explicit dimensions to prevent layout shift,
+  and descriptive alt text. Below-the-fold portraits and project previews are
+  lazy-loaded; the hero portrait is high priority.
+- Articles include a native `<progress class="reading-progress">` inside
   `<main>` (labelled "Reading progress"); the script updates its value on
   scroll.
 - Tag lists inside paragraphs use `role="list"` / `role="listitem"` so an
@@ -292,11 +309,13 @@ nothing is published.
   decorative separators hidden from assistive technology and counts rendered
   as visually hidden "(N articles)" text.
 - `static/assets/app.js` is a small deferred progressive-enhancement script:
-  it reveals and wires copy buttons (clipboard write with keyboard support and
-  a visually hidden `role="status"` live region inside `<main>` that announces
-  "Code copied to clipboard." and resets the button label), and updates the
-  reading-progress bar. With JavaScript disabled the site remains fully
-  readable; copy buttons stay hidden and code blocks remain selectable.
+  it powers the mobile navigation toggle, reveals sections gently via
+  IntersectionObserver (skipped when reduced motion is requested or the API is
+  unavailable), enables copy buttons (clipboard write with keyboard support
+  and a visually hidden `role="status"` live region inside `<main>` that
+  announces "Code copied to clipboard." and resets the button label), and
+  updates the reading-progress bar. With JavaScript disabled the site remains
+  fully readable, copy buttons stay hidden, and code blocks remain selectable.
 - No third-party scripts, analytics, trackers, or remote assets are emitted.
 
 ## Build, validation, and reliability
@@ -400,8 +419,10 @@ nothing is published.
 
 ### Local verification snapshot (2026-12-21)
 
-Measured on the development machine (Linux, Go 1.26.8) against `blog serve`
-at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
+Measured before the editorial redesign and project-showcase update (4 projects
+at the time), on the development machine (Linux, Go 1.26.8) against
+`blog serve` at `http://127.0.0.1:8099/` (preview server with its CSP/security
+headers). Kept as a historical baseline.
 
 - `gofmt -l .` empty; `go mod tidy` clean; `go vet ./...` clean;
   `go test -race ./...` all packages passing; `blog validate` passing;
@@ -435,6 +456,61 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   returned HTTP 200 for the home page, Blog, RSS feed, and sitemap, and HTTP
   404 for a missing path.
 
+### Editorial redesign (2026-12-29)
+
+The portfolio was redesigned into an editorial developer showcase while keeping
+the static generator, content pipeline, SEO, verification, and hosting model:
+
+- **Visual system** — deep ink background (`#0b0d10`) with elevated surfaces,
+  warm off-white ink, one coral accent (`#ff7a4d`), oversized tight display
+  type, mono metadata labels, restrained borders, and no external fonts or
+  assets. The layout is asymmetric rather than a uniform card grid: a
+  portrait-led hero, a 12-column project mosaic, a numbered two-column focus
+  list, editorial article rows, and a contact panel.
+- **Navigation** — sticky header with an `M` mark and `moh4mmad.dev` wordmark,
+  Home/Projects/Blog/About/GitHub links, current-page indicators, and an
+  accessible mobile menu that enhances progressively. Footer includes contact,
+  navigation, and social links.
+- **Portfolio showcase** — `go-personal-blog` was removed from
+  `content/projects/`; MiniBank, FindIt, UniFlow, Sarmiz, and snaplink remain.
+  Projects gained `category` and `cover_alt`; the Home mosaic shows
+  `home_projects` (default 4) with featured projects preferred. Project covers
+  are original HTML/CSS/SVG concept illustrations rendered to 1440×900 WebP
+  and labelled as concept previews.
+- **Personal photography** — two owner-supplied portraits are used in the Home
+  hero and About page as optimized WebP `srcset` sets with JPG fallbacks,
+  explicit dimensions, priority/lazy loading as appropriate, and descriptive
+  alt text.
+- **Other pages** — Projects uses a case-note layout with stack tags, link
+  buttons, cover, and Markdown body; Blog keeps its tag cloud, pagination, and
+  empty state in the new visual language; About pairs a sticky portrait/links
+  column with the Markdown body; article pages retain breadcrumbs, TOC,
+  reading progress, and post navigation; the 404 page uses an outlined
+  oversized code treatment.
+- **Brand assets** — new coral `M` favicon (SVG + 32px PNG), 180px Apple touch
+  icon, and 1200×630 social card.
+
+### Local verification snapshot (2026-12-29)
+
+Measured on the development machine (Linux, Go 1.26.8) after the redesign:
+
+- `gofmt -l .` empty; `go mod tidy` clean; `go vet ./...` clean;
+  `go test -race ./...` all packages passing; `blog validate` passing;
+  `blog build` produced 10 pages (5 published posts, 0 drafts, 5 projects).
+- Headless Chrome (CDP) audit across Home, Projects, Blog, About, two article
+  pages (with and without TOC), and 404 at 320, 390, 768, 1024, and 1440 px:
+  **0 horizontal-overflow failures, 0 console/JS/network errors, 0 broken
+  images** once each lazy image was scrolled into view and allowed to load.
+- Mobile navigation verified at 390 px: menu button visible after JS loads,
+  closed panel hidden, opens with `aria-expanded="true"`, closes on Escape and
+  on link click, and resets on resize; desktop menu toggle hidden at 1440 px.
+  With JavaScript disabled, the menu button stays hidden, navigation is
+  visible, reveal sections are fully visible, and copy buttons stay hidden.
+- `prefers-reduced-motion: reduce` verified: reveal sections report
+  `opacity: 1` immediately and `scroll-behavior` is `auto`.
+- No axe-core or Lighthouse run was repeated for this redesign pass; the
+  2026-12-21 snapshot above reflects the pre-redesign audit.
+
 ## Hosting and CI/CD
 
 ### Recommended: GitHub Pages via GitHub Actions
@@ -465,11 +541,13 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   enabled, `actions/configure-pages` fails and the deployment is skipped;
   enable it and rerun the workflow. The workflows do not and cannot change
   repository settings themselves.
-- The default `base_url` in `site.yml` is the project-site URL for the current
-  repository (`https://moh4mmadnsz.github.io/go-personal-blog/`). Update it or
-  set the `BLOG_BASE_URL` repository variable when renaming the repository or
-  adding a custom domain; `BLOG_BASE_URL` takes precedence over the
-  `configure-pages` output and is normalized to a trailing slash.
+- The default `base_url` in `site.yml` is the current GitHub Pages project-site
+  URL (`https://moh4mmadnsz.github.io/go-personal-blog/`) until the repository
+  is renamed or a custom domain is connected. When renaming the repository,
+  update `base_url` and `repo_url` in `site.yml` (or set the `BLOG_BASE_URL`
+  repository variable, which takes precedence over the `configure-pages`
+  output and is normalized to a trailing slash) and configure the custom
+  domain in Pages settings if applicable. Steps are also in the README.
 
 ### Alternatives (same build output)
 
@@ -514,11 +592,22 @@ at `http://127.0.0.1:8099/` (preview server with its CSP/security headers):
   `https://github.com/Moh4mmadNSZ`. Repository URL
   `https://github.com/Moh4mmadNSZ/go-personal-blog`. No other personal history
   or location is asserted.
-- The four projects (`go-personal-blog.md`, `minibank.md`, `snaplink.md`,
-  `sarmiz.md`) describe real public GitHub repositories, using only details
+- The five projects (`minibank.md`, `findit.md`, `uniflow.md`, `sarmiz.md`,
+  `snaplink.md`) describe real public GitHub repositories, using only details
   verified from those repositories and their documentation. Sarmiz is an
-  in-progress Tecso product and its entry states that clearly. No sample
-  project entries remain, so the Projects page sample notice is not rendered.
+  in-progress Tecso product and its entry states that clearly. MiniBank's demo
+  link points to its explicit demo-mode GitHub Pages build. The generator's
+  own repository is not listed as a portfolio project. No sample project
+  entries remain, so the Projects page sample notice is not rendered.
+- Project visuals are original concept illustrations rendered from hand-written
+  HTML/CSS/SVG mockups, stored as 1440×900 WebP files under
+  `static/assets/projects/`, and labelled as concept previews rather than
+  screenshots. The Home and About portraits are the owner-supplied personal
+  photographs, resized/encoded into responsive WebP sets with JPG fallbacks;
+  no generated replacement or invented personal history is used.
+- The site brand is `moh4mmad.dev` and the Go module is `moh4mmad.dev`; the
+  live URL and repository URL remain on the existing GitHub repo path until
+  the owner renames the remote repository or configures a custom domain.
 - All five articles are published and no draft remains;
   `content/posts/profiling-go-http-services.md` was published by setting
   `draft: false`. Draft support is still implemented, documented, and covered
